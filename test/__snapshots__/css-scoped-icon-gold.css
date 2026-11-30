@@ -41,7 +41,7 @@
   --button-wall-shadow-edge-ratio: 0.500;
   --button-wall-gradient-lo: 40%;
   --button-wall-gradient-hi: 60%;
-  --cavity-wall-color: #b8bcc0;
+  --cavity-wall-color: color-mix(in srgb, var(--gold) 82%, black);
   --cavity-wall-shadow-alpha: 0.850;
   --cavity-wall-shadow-edge-ratio: 0.500;
   --cavity-wall-gradient-lo: 40%;
@@ -69,9 +69,9 @@
   --press-translate: 14px;
   --toggle-height: 7px;
   --frame-width: 14px;
-  --frame-color: #b8bcc0;
-  --frame-color-hi: #e8e8ec;
-  --frame-color-lo: #8c9094;
+  --frame-color: color-mix(in srgb, var(--gold) 82%, black);
+  --frame-color-hi: color-mix(in srgb, var(--gold) 55%, white);
+  --frame-color-lo: color-mix(in srgb, var(--gold) 55%, black);
   --frame-bevel-alpha: 0.500;
   --frame-bevel-alpha-shadow: 0.350;
   --frame-bevel-width: 1px;
