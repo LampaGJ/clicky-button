@@ -212,15 +212,15 @@
                 <option value="inline" selected>Inline (beside label)</option>
                 <option value="edge">Edge-pinned</option>
               </select></label>
-            <label class="ctrl-row" id="icon-inset-row" style="opacity:0.4;pointer-events:none"><span class="ctrl-label">Edge Inset <em>px</em></span>
-              <input type="range" id="btn-icon-inset" min="0" max="48" value="12" step="1">
-              <input type="number" id="btn-icon-inset-num" min="0" max="48" value="12" step="1" class="num-input"></label>
+            <label class="ctrl-row" id="icon-inset-row" style="opacity:0.4;pointer-events:none"><span class="ctrl-label">Edge Inset <em>% W · <span id="btn-icon-inset-px">≈12px</span></em></span>
+              <input type="range" id="btn-icon-inset" min="0" max="30" value="6.6667" step="0.0001">
+              <input type="number" id="btn-icon-inset-num" min="0" max="30" value="6.6667" step="0.0001" class="num-input"></label>
             <label class="ctrl-row"><span class="ctrl-label">Size <em>× text</em></span>
               <input type="range" id="btn-icon-size" min="0.5" max="3" value="1.2" step="0.1">
               <input type="number" id="btn-icon-size-num" min="0.5" max="3" value="1.2" step="0.1" class="num-input"></label>
-            <label class="ctrl-row"><span class="ctrl-label">Gap <em>px</em></span>
-              <input type="range" id="btn-icon-gap" min="0" max="32" value="8" step="1">
-              <input type="number" id="btn-icon-gap-num" min="0" max="32" value="8" step="1" class="num-input"></label>
+            <label class="ctrl-row"><span class="ctrl-label">Gap <em>em · <span id="btn-icon-gap-px">≈8px</span></em></span>
+              <input type="range" id="btn-icon-gap" min="0" max="3" value="0.5714" step="0.0001">
+              <input type="number" id="btn-icon-gap-num" min="0" max="3" value="0.5714" step="0.0001" class="num-input"></label>
             <label class="ctrl-row"><span class="ctrl-label">Alt Icon Color</span>
               <input type="checkbox" id="btn-icon-use-color" class="toggle-check"></label>
             <label class="ctrl-row" id="icon-color-row" style="opacity:0.4;pointer-events:none"><span class="ctrl-label">Icon Color</span>
@@ -343,9 +343,9 @@
             <div class="ctrl-card-header"><span class="material-symbols-rounded">border_outer</span> Chrome Frame</div>
             <label class="ctrl-row"><span class="ctrl-label">Frame Enable</span>
               <input type="checkbox" id="btn-frame-enabled" checked class="toggle-check"></label>
-            <label class="ctrl-row" id="frame-width-row"><span class="ctrl-label">Frame Width <em>px</em></span>
-              <input type="range" id="btn-frame-width" min="0" max="40" value="14" step="1">
-              <input type="number" id="btn-frame-width-num" min="0" max="40" value="14" step="1" class="num-input"></label>
+            <label class="ctrl-row" id="frame-width-row"><span class="ctrl-label">Frame Width <em>% W · <span id="btn-frame-width-px">≈14px</span></em></span>
+              <input type="range" id="btn-frame-width" min="0" max="25" value="7.7778" step="0.0001">
+              <input type="number" id="btn-frame-width-num" min="0" max="25" value="7.7778" step="0.0001" class="num-input"></label>
             <label class="ctrl-row" id="frame-color-hi-row"><span class="ctrl-label">Chrome Hi <em>top</em></span>
               <input type="color" id="btn-frame-color-hi" value="#e8e8ec"></label>
             <label class="ctrl-row" id="frame-color-row"><span class="ctrl-label">Chrome Mid</span>
@@ -360,7 +360,7 @@
               <input type="number" id="btn-frame-bevel-width-num" min="0" max="6" value="1" step="1" class="num-input"></label>
             <label class="ctrl-row" id="frame-bevel-conic-row"><span class="ctrl-label">Conic Corner Bevel</span>
               <input type="checkbox" id="btn-frame-bevel-conic" class="toggle-check"></label>
-            <!-- Resting-chrome tangency floor (issue #90) — % of frameWidth;
+            <!-- Resting-chrome tangency floor (issue #90) — % of the frame width;
                  only meaningful while the frame is enabled, like its siblings above. -->
           </div>
 

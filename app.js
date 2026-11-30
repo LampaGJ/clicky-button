@@ -15,6 +15,7 @@ const {
   buildClickyCss,
   buildClickyVars,
   internals,
+  migrateLegacyClickyConfig,
   EASING_PRESETS,
 } = await import(__libUrl);
 const { clickyEnhancerJs } = await import(
@@ -113,7 +114,23 @@ const stateTestStage  = $('state-test-stage');
 const previewStyle    = $('preview-style');
 
 // ── Preview update ────────────────────────────────────────────
+// Live "≈Npx at current size" readouts for the ratio/em controls (issue #97).
+// Mirrors the lib: frame = round(W·r) capped at 25% W / 40% H; inset = W·r;
+// gap = em × the baked label font (auto = min(8% W, 22% H)).
+function updateUnitReadouts() {
+  const cw = state.containerWidth, ch = state.containerHeight;
+  const fontPx = state.fontSizeRatio > 0
+    ? Math.round(cw * state.fontSizeRatio / 100)
+    : Math.min(Math.round(cw * 0.08), Math.round(ch * 0.22));
+  const fw = Math.min(Math.round(cw * state.frameWidthRatio / 100), Math.floor(cw * 0.25), Math.floor(ch * 0.40));
+  const set = (id, px) => { const el = $(id); if (el) el.textContent = `≈${Math.round(px)}px`; };
+  set('btn-frame-width-px', fw);
+  set('btn-icon-inset-px', cw * state.iconInsetRatio / 100);
+  set('btn-icon-gap-px', state.iconGapEm * fontPx);
+}
+
 function updatePreview() {
+  updateUnitReadouts();
   const css = buildCss(state, ':root');
 
   // ── State test panel ──────────────────────────────────────────────────
@@ -510,9 +527,9 @@ function initControls() {
   // Icon
   wireSelect('btn-icon-position', 'iconPosition');
   wireSelect('btn-icon-placement', 'iconPlacement', on => depRow('icon-inset-row', on === 'edge'));
-  wireRangeNum('btn-icon-inset', 'btn-icon-inset-num', 'iconInset');
+  wireRangeNum('btn-icon-inset', 'btn-icon-inset-num', 'iconInsetRatio');
   wireRangeNum('btn-icon-size', 'btn-icon-size-num', 'iconScale', v => parseFloat(v.toFixed(2)));
-  wireRangeNum('btn-icon-gap',  'btn-icon-gap-num',  'iconGap');
+  wireRangeNum('btn-icon-gap',  'btn-icon-gap-num',  'iconGapEm');
   wireCheckbox('btn-icon-use-color', 'iconUseColor', on => depRow('icon-color-row', on));
   wireColor('btn-icon-color', 'iconColor');
   wireCheckbox('btn-icon-fill', 'iconFill');
@@ -592,7 +609,7 @@ function initControls() {
     depRow('frame-bevel-width-row',    on);
     depRow('frame-bevel-conic-row',    on);
   });
-  wireRangeNum('btn-frame-width',       'btn-frame-width-num',       'frameWidth');
+  wireRangeNum('btn-frame-width',       'btn-frame-width-num',       'frameWidthRatio');
   wireColor('btn-frame-color-hi', 'frameColorHi');
   wireColor('btn-frame-color',    'frameColor');
   wireColor('btn-frame-color-lo', 'frameColorLo');
@@ -603,7 +620,7 @@ function initControls() {
   // per-instance against the real chrome radius (see
   // computeFrameBevelConicStops in lib/clicky-button.js).
   wireCheckbox('btn-frame-bevel-conic', 'frameBevelConic');
-  // Resting-chrome tangency floor (issue #90) — % of frameWidth; zeroes out
+  // Resting-chrome tangency floor (issue #90) — % of the frame width; zeroes out
   // along with everything else in this card when the frame is disabled (fw
   // itself collapses to 0 in buildVarMap), so it shares the same gate.
 
@@ -1093,6 +1110,9 @@ function extractStyleConfig() {
 }
 
 function applyStyleConfig(config) {
+  // Issue #97: a style saved before #97 carries the pre-#97 px frame/inset/gap keys.
+  // Convert explicitly so it opens with its own look, never read as %.
+  config = migrateLegacyClickyConfig(config);
   for (const key of Object.keys(defaultClickyConfig)) {
     if (key in config) state[key] = config[key];
   }
