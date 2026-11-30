@@ -191,7 +191,12 @@ export const ELEMENT_ANNOTATIONS = {
       'and radio mode only) also emits it as the rocker plate: mirrored ' +
       'linear gradients with a hinge line at 50% paint the tilt (checked ' +
       '= UP, unchecked = DOWN) while the face and wall stop translating; ' +
-      'shading only, no rotateX/perspective.',
+      'shading only, no rotateX/perspective. ' +
+      '`keycapSkirt` (#71, default false) insets it on all four sides as ' +
+      'the keycap top surface, background-color inherited from the face, ' +
+      'and shades the exposed `.btn-face` band as four sloped sides; ' +
+      '`capStyle` \'keycap\' (#43, default \'flat\') turns on the skirt ' +
+      'and `dishedTop` and floors `dish` at 35 and `wallHRatio` at 24.',
   },
   'btn-wall': {
     selector: 'btn-wall',

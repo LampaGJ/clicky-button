@@ -216,6 +216,9 @@ export const ClickyConfigSchema = z.strictObject({
   legendBacklit: z.boolean(),
   // Rocker light switch (#44): shading-only tilt in toggle/radio; false = off (D3).
   lightSwitch: z.boolean(),
+  // #71 skirt, #43 keycap archetype. false / 'flat' = off (D3).
+  keycapSkirt: z.boolean(),
+  capStyle: z.enum(['flat', 'keycap']),
 
   // Unclipped focus ring (issue #58). false = off (D3).
   focusUnclipped: z.boolean(),

@@ -37,6 +37,8 @@ const AXES = {
   legendRelief: ['engraved', 'embossed'],
   legendBacklit: [true],
   lightSwitch: [true],
+  keycapSkirt: [true],
+  capStyle: ['keycap'],
   restingShade: [false],
   specularIndependent: [false],
   useButtonWallColor: [true],
