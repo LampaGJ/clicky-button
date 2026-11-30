@@ -244,8 +244,8 @@ ${FREEZE}
 ${state.frameEnabled
   ? `  box-shadow:
     ${bevelInsets}
-    var(--housing-shadow-pressed) !important;`
-  : `  filter: var(--housing-drop-shadow-pressed) !important;`}
+    var(--housing-shadow-pressed, var(--housing-shadow)) !important;`
+  : `  filter: var(--housing-drop-shadow-pressed, var(--housing-drop-shadow)) !important;`}
   transition: none !important;
 }`;
 

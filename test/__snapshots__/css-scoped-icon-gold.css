@@ -411,7 +411,7 @@
 
 .contact-cta-host .btn-housing:has(.clicky-btn:focus-visible) {
   background-color: color-mix(in srgb, #5b8dee 18%, var(--face-color));
-  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .contact-cta-host .clicky-btn .btn-face,

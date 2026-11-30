@@ -457,9 +457,9 @@
 }
 
 :root .btn-housing:has(.clicky-toggle input:focus-visible) {
-    background-color: #b4b7be;
-background-color: color-mix(in srgb, #5b8dee 18%, var(--face-color));
-  }
+  background-color: #b4b7be;
+  background-color: color-mix(in srgb, #5b8dee 18%, var(--face-color));
+}
 
 @media (prefers-reduced-motion: reduce) {
   :root .clicky-toggle .btn-face,
