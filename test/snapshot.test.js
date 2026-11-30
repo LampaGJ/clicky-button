@@ -39,7 +39,7 @@ describe('snapshot: buildClickyCss', () => {
   });
 
   it('edge-pinned icon (issue #30)', async () => {
-    await expect(buildClickyCss({ iconName: 'send', iconPlacement: 'edge', iconInset: 16 }))
+    await expect(buildClickyCss({ iconName: 'send', iconPlacement: 'edge', iconInsetRatio: 16 / 180 * 100 }))
       .toMatchFileSnapshot('__snapshots__/css-icon-edge.css');
   });
 

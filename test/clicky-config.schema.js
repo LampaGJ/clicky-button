@@ -8,7 +8,9 @@ import { z } from 'zod';
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, { error: 'expected a 6-digit hex color' });
 const pct0to100 = z.number().min(0).max(100);
 
-export const ClickyConfigSchema = z.object({
+// Strict (issue #97): an unknown key — notably a pre-#97 px key such as
+// frameWidth — is an error, never silently stripped.
+export const ClickyConfigSchema = z.strictObject({
   // Container & grid
   containerWidth: z.number().int().min(1),
   containerHeight: z.number().int().min(1),
@@ -98,7 +100,9 @@ export const ClickyConfigSchema = z.object({
 
   // Chrome bevel frame
   frameEnabled: z.boolean(),
-  frameWidth: z.number().min(0),
+  // % of containerWidth (issue #97, was px `frameWidth`); the engine caps it
+  // at FRAME_MAX_W_FRAC (25%), so 100 is a generous outer bound.
+  frameWidthRatio: pct0to100,
   // Resting-chrome tangency floor (issue #90) — keeps restingChromeAbove
   // (buildGridCss) strictly off the corner-tangency singularity at
   // cellTop === 0. > 0 (default 25) is load-bearing; 0 reproduces the
@@ -150,14 +154,16 @@ export const ClickyConfigSchema = z.object({
   iconName: z.string(),
   iconPosition: z.enum(['left', 'right']),
   iconScale: z.number().min(0),
-  iconGap: z.number().min(0),
+  // em of the label font-size (issue #97, was px `iconGap`).
+  iconGapEm: z.number().min(0),
   iconUseColor: z.boolean(),
   iconColor: hex,
   iconFill: z.boolean(),
 
   // Edge-pinned icon layout (issue #30)
   iconPlacement: z.enum(['inline', 'edge']),
-  iconInset: z.number().min(0),
+  // % of containerWidth (issue #97, was px `iconInset`).
+  iconInsetRatio: pct0to100,
 
   // Inline SVG icon (issue #31)
   iconSvg: z.string().regex(/^$|^\s*<svg[\s>]/i, { error: 'must be inline <svg> markup or empty' }),

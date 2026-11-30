@@ -490,7 +490,9 @@ export const CSS_VAR_GROUPS = {
     tacticalObjective:
       '`--icon-size`/`--icon-gap`/`--icon-color`/`--icon-fill`/' +
       '`--icon-color-pressed` always emitted; `--icon-inset`/' +
-      "`--icon-clearance` only when iconPlacement is 'edge' (D3).",
+      "`--icon-clearance` only when iconPlacement is 'edge' (D3). " +
+      '`--icon-gap` is em (iconGapEm) and `--icon-inset` is iconInsetRatio ' +
+      '% of the face width, live in the cq block (#97).',
   },
   'specular-hotspot': {
     vars: ['--light-x', '--light-y', '--specular-alpha', '--specular-size'],
@@ -649,7 +651,7 @@ export const CSS_VAR_GROUPS = {
       'byte-identical to pre-#18 output; the conic-gradient alternative ' +
       'is a separate var group below.',
     tacticalObjective:
-      '`--frame-width` (clamped to the smaller of 25% of containerWidth ' +
+      '`--frame-width` (frameWidthRatio % of containerWidth, #97; clamped to the smaller of 25% of containerWidth ' +
       '/ 40% of containerHeight), the 3-stop gradient colors, and the ' +
       'bevel alpha/width feeding the four straight-edge box-shadow ' +
       'insets.',

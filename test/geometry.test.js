@@ -241,7 +241,7 @@ describe('equal ring + flush-gated reveal (owner invariants)', () => {
     const cases = [
       { label: 'wall === frame', cfg: {} },
       { label: 'shallow wall',   cfg: { wallHRatio: 4 } },
-      { label: 'thick frame',    cfg: { frameWidth: 30 } },
+      { label: 'thick frame',    cfg: { frameWidthRatio: 30 / 180 * 100 } },
       { label: 'deep wall',      cfg: { wallHRatio: 40 } },
       { label: 'tall button',    cfg: { containerHeight: 200 } },
     ];
@@ -256,7 +256,7 @@ describe('equal ring + flush-gated reveal (owner invariants)', () => {
   });
 
   it('the housing corner is concentric with the channel corner (Rh === R + fw)', () => {
-    const cases = [ {}, { frameWidth: 30 }, { radiusRatio: 10 }, { radiusRatio: 0 }, { containerHeight: 200 } ];
+    const cases = [ {}, { frameWidthRatio: 30 / 180 * 100 }, { radiusRatio: 10 }, { radiusRatio: 0 }, { containerHeight: 200 } ];
     for (const cfg of cases) {
       const v = buildClickyVars(cfg);
       const R = px(v['--radius']), fw = px(v['--frame-width']), Rh = px(v['--radius-bot']);
@@ -349,7 +349,7 @@ describe('deep walls: proud keycap rises above the plate (channel-centred ring)'
   // sits flush (cellTop 0), so the channel top reads wallH. The bottom ring stays
   // fw (the cell's bottom is pinned at frame-width — see validation.test.js).
   it('a wall deeper than the frame rises above the plate; cap top sits flush (cellTop 0)', () => {
-    const v = buildClickyVars({ wallHRatio: 40, frameWidth: 10 });   // wall 35 > fw 10
+    const v = buildClickyVars({ wallHRatio: 40, frameWidthRatio: 10 / 180 * 100 });   // wall 35 > fw 10
     const fw = px(v['--frame-width']);
     const wallH = px(v['--wall-h']);
     expect(wallH).toBeGreaterThan(fw);

@@ -27,7 +27,7 @@
   --hover-lift: 2px;
   --text-wrap: normal;
   --icon-size: 1.2em;
-  --icon-gap: 8px;
+  --icon-gap: 0.5714em;
   --icon-color: currentColor;
   --icon-fill: 0;
   --icon-color-pressed: #1a1a1a;
