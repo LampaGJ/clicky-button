@@ -80,6 +80,8 @@ export const ClickyConfigSchema = z.object({
   faceEdgeAlpha: pct0to100,
   // Independent rim light (issue #74). false = off (D3).
   rimIndependent: z.boolean(),
+  // Resting-state face shading (issue #49). false = transparent resting slots.
+  restingShade: z.boolean(),
 
   // Press/toggle face color + darken
   usePressColor: z.boolean(),

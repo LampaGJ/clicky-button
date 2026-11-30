@@ -26,6 +26,7 @@ const AXES = {
   overshoot: [false],
   topHighlight: [false],
   rimIndependent: [false],
+  restingShade: [false],
   specularIndependent: [false],
   useButtonWallColor: [true],
   buttonWallColor: ['#336699'],

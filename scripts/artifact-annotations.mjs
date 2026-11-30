@@ -594,7 +594,10 @@ export const CSS_VAR_GROUPS = {
       'cqb-unit version is a separate `@supports` override, not this ' +
       'var.',
     tacticalObjective:
-      '`--face-shadow-resting` (always the un-pressed layer stack); ' +
+      '`--face-shadow-resting` (always the un-pressed layer stack; with ' +
+      '`restingShade` on, the default, its two recess slots carry a faint ' +
+      'edge vignette and bottom falloff scaled from the pressed recess ' +
+      'alphas so the resting cap is not flat, issue #49); ' +
       '`--face-shadow-pressed` (the pressed stack, UNLESS the key never ' +
       'travels past flush — resolveShadowTiming’s `animates` gate — in ' +
       'which case it equals resting, since nothing can shadow a key ' +

@@ -12,6 +12,26 @@ function luminance(hex) {
 }
 
 describe('depth illusion invariants', () => {
+  it('#49 restingShade (default on) gives the resting face stack a faint edge vignette + bottom falloff, never the all-transparent recess slots', () => {
+    expect(defaultClickyConfig.restingShade).toBe(true);
+    const slots = buildClickyVars({})['--face-shadow-resting'].split(',\n').map(l => l.trim());
+    expect(slots[1]).toMatch(/^inset 0 0 \d+px 0 rgba\(0, 0, 0, 0\.[1-9]/);
+    expect(slots[2]).toMatch(/^inset 0 -\d+px \d+px 0 rgba\(0, 0, 0, 0\.0*[1-9]/);
+    // Fainter than the pressed recess it is derived from.
+    const recess = buildClickyVars({})['--face-shadow-recess'];
+    const alpha = str => Number(/rgba\(0, 0, 0, ([\d.]+)\)/.exec(str)[1]);
+    expect(alpha(slots[1])).toBeLessThan(alpha(recess.split(',\n')[0]));
+    expect(alpha(slots[2])).toBeLessThan(alpha(recess.split(',\n')[1]));
+  });
+
+  it('#49 restingShade:false restores the transparent resting recess slots; the recess-only stack is never shaded', () => {
+    const off = buildClickyVars({ restingShade: false });
+    expect(off['--face-shadow-resting']).toContain('inset 0 0 0 0 rgba(0, 0, 0, 0.550)');
+    expect(off['--face-shadow-resting']).toContain('inset 0 0 0 0 rgba(0, 0, 0, 0.280)');
+    // Recess overlays the resting stack, so it must be identical on and off.
+    expect(buildClickyVars({})['--face-shadow-recess']).toBe(off['--face-shadow-recess']);
+  });
+
   it('frameless: cavity (occluded slot) is darker than the button wall', () => {
     // Dark rubber-style face — the case that shipped inverted (gallery Matte/Deep).
     const dark = buildClickyVars({ frameEnabled: false, faceColor: '#3f4142' });
