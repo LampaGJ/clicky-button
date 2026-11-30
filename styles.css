@@ -758,6 +758,22 @@ select:focus { border-color: var(--accent); }
     min-height: 140px;
   }
 
+  /* #100: state-test items fill the stacked panel's width. A grid of equal
+     columns (2x2 at phone width, 4 across at tablet width) replaces the
+     one-item-per-row wrap that left ~80px empty bands either side. The
+     slightly smaller zoom lets two items fit a 375-402px phone row. */
+  .preview-panel--state .state-test-stage {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
+    justify-items: center;
+    align-content: center;
+    gap: 8px;
+  }
+
+  .state-test-item {
+    zoom: 0.38;
+  }
+
   .speed-float {
     width: calc(100% - 24px);
     border-radius: 0;
