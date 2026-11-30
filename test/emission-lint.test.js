@@ -36,6 +36,7 @@ const AXES = {
   squashOnImpact: [true],
   legendRelief: ['engraved', 'embossed'],
   legendBacklit: [true],
+  lightSwitch: [true],
   restingShade: [false],
   specularIndependent: [false],
   useButtonWallColor: [true],

@@ -214,6 +214,8 @@ export const ClickyConfigSchema = z.strictObject({
   squashOnImpact: z.boolean(),
   legendRelief: z.enum(['none', 'engraved', 'embossed']),
   legendBacklit: z.boolean(),
+  // Rocker light switch (#44): shading-only tilt in toggle/radio; false = off (D3).
+  lightSwitch: z.boolean(),
 
   // Unclipped focus ring (issue #58). false = off (D3).
   focusUnclipped: z.boolean(),

@@ -186,7 +186,12 @@ export const ELEMENT_ANNOTATIONS = {
       '@supports-gated `-webkit-backdrop-filter`/`backdrop-filter` blur ' +
       'over the wall and cavity paint, face fill transparent, face keeps ' +
       '`isolation: isolate`), and `squashOnImpact` (#78, scale while ' +
-      'pressed, only under prefers-reduced-motion: no-preference).',
+      'pressed, only under prefers-reduced-motion: no-preference). ' +
+      'Config key `lightSwitch` (#44, boolean, default false, D3; toggle ' +
+      'and radio mode only) also emits it as the rocker plate: mirrored ' +
+      'linear gradients with a hinge line at 50% paint the tilt (checked ' +
+      '= UP, unchecked = DOWN) while the face and wall stop translating; ' +
+      'shading only, no rotateX/perspective.',
   },
   'btn-wall': {
     selector: 'btn-wall',
