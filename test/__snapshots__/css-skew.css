@@ -558,8 +558,14 @@
   transition: color var(--duration) var(--shadow-ease-release);
 }
 
-:root .btn-label,
-:root .btn-icon {
+/* Counter-skew home (#81) — the legend un-shears icon + label together. */
+:root .btn-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--icon-gap);
+  min-width: 0;
+  max-width: 100%;
   transform: skewY(calc(-1 * var(--skew-y-angle))) skewX(calc(-1 * var(--skew-x-angle)));
 }
 

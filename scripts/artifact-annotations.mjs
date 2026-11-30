@@ -177,7 +177,16 @@ export const ELEMENT_ANNOTATIONS = {
       'via plain alpha compositing — no blend mode — so its value never ' +
       're-derives from whatever is painted underneath. Carries no ' +
       'transform of its own (inherits KEYCAP_Y/skew for free as a ' +
-      'descendant of the already-transformed `.btn-face`, per #56 §3).',
+      'descendant of the already-transformed `.btn-face`, per #56 §3). ' +
+      'Wave B (epic #56) also emits it for four face-top keys, each ' +
+      'boolean/enum and default off (D3): `dishedTop` (#69, the `dish` ' +
+      'bowl gradients move here from `.btn-face`), `faceTone` (#72, ' +
+      '\'two-tone\' lower half or \'inset-panel\', coloured by ' +
+      '`faceToneColor`, \'\' = darker face mix), `frostedCap` (#77, ' +
+      '@supports-gated `-webkit-backdrop-filter`/`backdrop-filter` blur ' +
+      'over the wall and cavity paint, face fill transparent, face keeps ' +
+      '`isolation: isolate`), and `squashOnImpact` (#78, scale while ' +
+      'pressed, only under prefers-reduced-motion: no-preference).',
   },
   'btn-wall': {
     selector: 'btn-wall',
@@ -271,7 +280,13 @@ export const ELEMENT_ANNOTATIONS = {
       '`<span class="btn-legend">` wraps `.btn-icon` and `.btn-label` ' +
       'inside `.btn-face`, after `.btn-press`. Base rule is ' +
       '`display: contents`, so the face flex centering, gap and the ' +
-      'edge icon\'s containing block are unchanged.',
+      'edge icon\'s containing block are unchanged. Under skew (#81) it ' +
+      'becomes a flex box carrying the one counter-skew transform for ' +
+      'icon + label (the edge-icon variant stays `display: contents` and ' +
+      'counter-skews the label). Config keys `legendRelief` (#80, ' +
+      '\'engraved\'/\'embossed\' dual text-shadow) and `legendBacklit` ' +
+      '(#83, currentColor glow) add one inherited `text-shadow` list; ' +
+      'both default off (D3).',
   },
   'btn-slot': {
     selector: 'btn-slot',

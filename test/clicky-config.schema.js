@@ -206,6 +206,14 @@ export const ClickyConfigSchema = z.strictObject({
   ambientOcclusion: z.boolean(),
   // Reflection (#59): -webkit-box-reflect on .btn-housing; false = off (D3).
   reflection: z.boolean(),
+  // v2 element tree, wave B (epic #56). Off = no face-top / legend paint (D3).
+  dishedTop: z.boolean(),
+  faceTone: z.enum(['none', 'two-tone', 'inset-panel']),
+  faceToneColor: z.string(),
+  frostedCap: z.boolean(),
+  squashOnImpact: z.boolean(),
+  legendRelief: z.enum(['none', 'engraved', 'embossed']),
+  legendBacklit: z.boolean(),
 
   // Unclipped focus ring (issue #58). false = off (D3).
   focusUnclipped: z.boolean(),
