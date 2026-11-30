@@ -160,6 +160,13 @@ async function discoverHtmlClasses(lib) {
   collectClassesFromHtml(lib.buildClickyHtml({ label: '', attrs: { 'aria-label': 'x' }, config: { iconPlacement: 'edge', iconName: 'send', iconPosition: 'right' } }), classes);
   collectClassesFromHtml(lib.buildClickyHtml({ label: 'Play', config: { iconSvg: '<svg></svg>' } }), classes);
   collectClassesFromHtml(lib.buildClickyGroupHtml({}), classes);
+  // Slot features (issue #67) — `.btn-slot`/`.btn-glow` are gated on
+  // glowColor, so they need their own discovery config.
+  collectClassesFromHtml(lib.buildClickyHtml({ label: 'Play', config: { glowColor: '#ffcc33' } }), classes);
+  collectClassesFromHtml(lib.buildClickyGroupHtml({ housingLayout: 'segmented', groupLabel: 'g', gridWrap: 'nowrap', glowColor: '#ffcc33' }), classes);
+  // v2 element-tree nodes (epic #56) — each gated on its own key.
+  collectClassesFromHtml(lib.buildClickyHtml({ label: 'Play', config: { specularAlpha: 40, seat: true } }), classes);
+  collectClassesFromHtml(lib.buildClickyGroupHtml({ housingLayout: 'segmented', groupLabel: 'g', gridWrap: 'nowrap', castShadow: true }), classes);
   collectClassesFromHtml(
     lib.buildClickyGroupHtml({ housingLayout: 'segmented', groupLabel: 'g', gridWrap: 'nowrap', mode: 'toggle' }),
     classes
@@ -190,10 +197,8 @@ function isExcludedClass(cls) {
     // Independent rim light (issue #74) — also hosted on `.btn-face::before`,
     // alongside (or instead of) the bevel above.
     { rimIndependent: true },
-    // Independent specular layer (issue #73) — hosted on `.btn-face::after`;
-    // needs specularAlpha > 0 (the default, so no extra override needed) to
-    // actually emit the rule.
-    { specularIndependent: true },
+    // Seat ambient-occlusion crease (issue #62) — `.btn-seat::after`.
+    { ambientOcclusion: true },
   ];
 
   async function discoverPseudoSelectors(lib) {
@@ -203,7 +208,7 @@ function isExcludedClass(cls) {
       if (gridCss.includes('.btn-cell::before')) found.add('btn-cell::before');
       const fullCss = lib.buildClickyCss(cfg);
       if (fullCss.includes('.btn-face::before')) found.add('btn-face::before');
-      if (fullCss.includes('.btn-face::after')) found.add('btn-face::after');
+      if (fullCss.includes('.btn-seat::after')) found.add('btn-seat::after');
     }
     return found;
   }

@@ -509,6 +509,12 @@
   transition: transform 100ms ease-out;
 }
 
+/* Button legend (epic #56) — wraps icon + label; layout-transparent so the
+   face's flex centering, gap and edge-icon anchoring are unchanged. */
+:root .btn-legend {
+  display: contents;
+}
+
 /* Button label — wraps the face text so it stays clipped to the cap. */
 :root .btn-label {
   display: block;

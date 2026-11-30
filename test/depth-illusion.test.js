@@ -135,7 +135,7 @@ describe('independent specular & rim light (issues #73/#74)', () => {
     expect(faceRule).toContain('background-color: var(--face-color);');
   });
 
-  it('#73 specularIndependent moves the hotspot OFF .btn-face (which still press-darkens) and onto its own .btn-face::after layer', () => {
+  it('#73 specularIndependent moves the hotspot OFF .btn-face (which still press-darkens) and onto its own .btn-face-top layer', () => {
     const css = buildClickyCss({ specularIndependent: true, specularAlpha: 40 });
 
     const faceRule = extractRule(css, ':root .clicky-btn .btn-face {');
@@ -144,8 +144,8 @@ describe('independent specular & rim light (issues #73/#74)', () => {
     // .btn-face's own background-color still press-darkens — untouched.
     expect(faceRule).toContain('background-color: var(--face-color);');
 
-    expect(css).toContain('.btn-face::after {');
-    const afterRule = extractRule(css, ':root .btn-face::after {');
+    expect(css).toContain('.btn-face-top {');
+    const afterRule = extractRule(css, ':root .btn-face-top {');
     expect(afterRule).toContain('radial-gradient(circle at var(--light-x) var(--light-y)');
     // The whole point: this layer never reads the press/toggle-darkened
     // face colors, so it can never dim because the key moved.
@@ -156,7 +156,7 @@ describe('independent specular & rim light (issues #73/#74)', () => {
 
   it('#73 specularIndependent with specularAlpha at 0 emits neither the inline gradient nor the overlay (nothing to show)', () => {
     const css = buildClickyCss({ specularIndependent: true });
-    expect(css).not.toContain('.btn-face::after');
+    expect(css).not.toContain('.btn-face-top');
     expect(css).not.toContain('radial-gradient');
   });
 
@@ -224,8 +224,8 @@ describe('correctness fixes default ON', () => {
     // The flip is a correctness guarantee for WHEN specular is used, not a
     // visible default change: default specularAlpha is 0.
     expect(defaultClickyConfig.specularAlpha).toBe(0);
-    expect(buildClickyCss()).not.toContain('.btn-face::after');
-    expect(buildClickyCss({ specularAlpha: 40 })).toContain('.btn-face::after');
+    expect(buildClickyCss()).not.toContain('.btn-face-top');
+    expect(buildClickyCss({ specularAlpha: 40 })).toContain('.btn-face-top');
   });
 
   it('style features stay OFF by default (opt-in): glow, bevelStyle, tolerance', () => {

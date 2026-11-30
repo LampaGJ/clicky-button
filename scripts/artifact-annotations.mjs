@@ -155,10 +155,10 @@ export const ELEMENT_ANNOTATIONS = {
       'for free as a descendant of the already-transformed `.btn-face`, ' +
       'per #56 §3).',
   },
-  'btn-face::after': {
-    selector: 'btn-face::after',
-    producedBy: 'buildFaceTopCss (lib/clicky-button.js)',
-    displayName: 'Face-Top Independent Specular (Issue #73)',
+  'btn-face-top': {
+    selector: 'btn-face-top',
+    producedBy: 'buildFaceInner + buildFaceTopCss (lib/clicky-button.js)',
+    displayName: 'Face Top (Epic #56; Independent Specular, Issue #73)',
     strategicPurpose:
       'Epic #56\'s "face-top" role — the independent-specular root fix: ' +
       'the specular hotspot is reflected light and must not dim because ' +
@@ -254,6 +254,84 @@ export const ELEMENT_ANNOTATIONS = {
       '`--face-color`/`--face-pressed`/`--face-toggled`, clipped to the ' +
       'same border-radius as `.btn-cell`, carrying the multi-layer inset ' +
       'box-shadow buildFaceShadow computes.',
+  },
+  'btn-legend': {
+    selector: 'btn-legend',
+    producedBy: 'buildFaceInner + buildButtonWallCss (lib/clicky-button.js)',
+    displayName: 'Button Legend (Epic #56)',
+    strategicPurpose:
+      'The v2 element tree\'s one always-emitted new node: a single home ' +
+      'for the icon and label, so legend features (#80 engraved, #81 ' +
+      'counter-transforms, #83 backlit) get their own box without ' +
+      'touching the face (claudedocs/v2-element-tree-design.md §1).',
+    tacticalObjective:
+      '`<span class="btn-legend">` wraps `.btn-icon` and `.btn-label` ' +
+      'inside `.btn-face`, after `.btn-press`. Base rule is ' +
+      '`display: contents`, so the face flex centering, gap and the ' +
+      'edge icon\'s containing block are unchanged.',
+  },
+  'btn-slot': {
+    selector: 'btn-slot',
+    producedBy: 'buildSingleButtonHtml / buildClickyHtml / segmented group HTML + buildGridCss (lib/clicky-button.js)',
+    displayName: 'Button Slot (Issue #67)',
+    strategicPurpose:
+      'The unclipped paint box around `.btn-housing` that hosts halo ' +
+      'paint (glow #53; later group ring #66 and attention pulse #63) ' +
+      'outside the housing\'s clip.',
+    tacticalObjective:
+      'Emitted only when a slot feature is active (`slotActive`: ' +
+      '`glowColor` set), so default output is byte-identical (D3). ' +
+      'No overflow or isolation, so the glow halo is never clipped.',
+  },
+  'btn-glow': {
+    selector: 'btn-glow',
+    producedBy: 'buildSingleButtonHtml / buildClickyHtml / segmented group HTML + buildGridCss (lib/clicky-button.js)',
+    displayName: 'Button Glow (Issue #53)',
+    strategicPurpose:
+      'The face glow halo, painted as a sibling of `.btn-housing` inside ' +
+      '`.btn-slot` so the housing clip cannot cut it off.',
+    tacticalObjective:
+      'Empty decorative `<div class="btn-glow">`, one per segment, ' +
+      'gated on `glowColor` with `.btn-slot`; lights on press or ' +
+      'checked via `.btn-slot:has(...)`, positioned per segment by ' +
+      'nth-child.',
+  },
+  'btn-seat': {
+    selector: 'btn-seat',
+    producedBy: 'SEAT_HTML via buildSingleButtonHtml / buildClickyHtml / segmented group HTML + buildGridCss (lib/clicky-button.js)',
+    displayName: 'Button Seat (Epic #56; Issues #60, #62)',
+    strategicPurpose:
+      'The layer painted behind the housing: mounting plate, bezel, ' +
+      'screws (#60) and the ambient-occlusion crease (#62).',
+    tacticalObjective:
+      'Gated on config keys `seat` or `ambientOcclusion` (both boolean, ' +
+      'default false, D3). First child of `.btn-slot`, before ' +
+      '`.btn-housing`, absolutely positioned with no z-index so the ' +
+      'housing paints above it by DOM order.',
+  },
+  'btn-seat::after': {
+    selector: 'btn-seat::after',
+    producedBy: 'buildGridCss (lib/clicky-button.js)',
+    displayName: 'Seat Ambient-Occlusion Crease (Issue #62)',
+    strategicPurpose:
+      'Hosts the dark crease where the key meets its seat (#62).',
+    tacticalObjective:
+      'Emitted only when config key `ambientOcclusion` (boolean, default ' +
+      'false) is on. Empty overlay filling the seat box; paint arrives ' +
+      'with #62.',
+  },
+  'btn-cast': {
+    selector: 'btn-cast',
+    producedBy: 'segmented group HTML + buildGridCss (lib/clicky-button.js)',
+    displayName: 'Neighbour Cast Shadow (Epic #56; Issue #61)',
+    strategicPurpose:
+      'The shadow a key casts onto its neighbour inside a shared ' +
+      'segmented housing (#61).',
+    tacticalObjective:
+      'Gated on config key `castShadow` (boolean, default false, D3) and ' +
+      'the segmented housing. One empty `<div class="btn-cast">` per ' +
+      'segment inside `.btn-slot`, after the glows so their nth-child ' +
+      'positions are unchanged.',
   },
   'btn-label': {
     selector: 'btn-label',

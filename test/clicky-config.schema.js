@@ -200,6 +200,10 @@ export const ClickyConfigSchema = z.strictObject({
   // glowColor/glowIntensity.
   glowColor: z.string(),
   glowIntensity: pct0to100,
+  // v2 element-tree nodes (epic #56). false = node not emitted (D3).
+  seat: z.boolean(),
+  castShadow: z.boolean(),
+  ambientOcclusion: z.boolean(),
 
   // Unclipped focus ring (issue #58). false = off (D3).
   focusUnclipped: z.boolean(),
