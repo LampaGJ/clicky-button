@@ -3,6 +3,29 @@
 All notable changes to this project are documented here. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/); this project uses semantic versioning.
 
+## [Unreleased]
+
+### Changed (BREAKING)
+
+- **Relative-unit config keys (#97).** Three px config keys are renamed to relative
+  units so a button scales with its container and font:
+  - `frameWidth` (px) is now `frameWidthRatio` (% of `containerWidth`; default
+    7.7778 = 14px at the 180px default width).
+  - `iconInset` (px) is now `iconInsetRatio` (% of `containerWidth`; default 6.6667
+    = 12px at 180px).
+  - `iconGap` (px) is now `iconGapEm` (em of the label font size; default 0.5714
+    = 8px at the 14px default font).
+
+  The builders and the strict Zod schema reject the old keys and name the
+  replacement. Saved payloads convert with `migrateLegacyClickyConfig(config)`,
+  which computes each ratio from that config's own `containerWidth`, font size and
+  `fontSizeRatio` and throws if a payload carries both an old key and its
+  replacement. Default output is unchanged in px at the default size; snapshot
+  churn is limited to `--icon-gap` (`8px` becomes `0.5714em`) and a new live
+  `--icon-inset` line in the edge-icon case. Frame width now follows the cap
+  width, so a wider cap (for example 400px) gets a proportionally thicker frame
+  than the old fixed px value.
+
 ## [2.1.0] — 2026-07-18
 
 Generator UX + the final keycap corner polish.

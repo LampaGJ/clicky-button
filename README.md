@@ -72,7 +72,7 @@ Every value derives from the boundary (`100cqw` × `100cqh`):
 | Variable | Expression | Why |
 |---|---|---|
 | `--housing-width` / `--housing-height` | `100cqw` / `100cqh` | the boundary itself |
-| `--frame-width` | `k·cqmin` where `k = frameWidth / min(housingW, housingH) × 100` | frame scales off the **shorter** axis (`cqmin`) so the ring stays a balanced uniform band at any ratio instead of fattening on the long side |
+| `--frame-width` | `k·cqmin` where `k = frameWidth / min(housingW, housingH) × 100`, where the authored `frameWidth = containerWidth × frameWidthRatio / 100` (config key `frameWidthRatio`, default 7.7778 = 14px at the 180px default width; the px key `frameWidth` was removed in #97) | frame scales off the **shorter** axis (`cqmin`) so the ring stays a balanced uniform band at any ratio instead of fattening on the long side |
 | `--container-width` | `100cqw − 2·--frame-width` | the cap's content box, inside the frame |
 | `--container-height` | `100cqh − 2·--frame-width` | ″ |
 | `--wall-h` | `--container-height × wallHRatio` | the visible side band of the key |
