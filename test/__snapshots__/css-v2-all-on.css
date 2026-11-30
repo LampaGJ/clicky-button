@@ -106,7 +106,7 @@
 
 @supports (width: 1cqi) {
     :root {
-      --housing-width: 100cqw;
+      --housing-width: calc((100cqw - var(--housing-height) * 0.1405) / (1 + 0.1405 * 0));
       --housing-height: calc(max(var(--frame-width), var(--wall-h)) + var(--container-height) - var(--wall-h) + var(--frame-width) + var(--skew-widen-y));
       --skew-base-w: calc(100cqw - 100cqh * 0.1405);
       --skew-base-h: calc(100cqh - var(--skew-base-w) * 0);
