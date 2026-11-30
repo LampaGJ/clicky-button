@@ -208,6 +208,17 @@ describe('conic-gradient corner bevel stop math (issue #18)', () => {
     expect(parseFloat(on['--frame-bevel-conic-bl-end'])).toBeCloseTo(expected.blEnd, 1);
     expect(on['--frame-bevel-conic-tr-start'].endsWith('deg')).toBe(true);
   });
+
+  it('the conic ring turns with Light X/Y and stays at from 0deg at the default light (issue #48)', () => {
+    const from = cfg => /\.btn-housing::after \{[^}]*?conic-gradient\(\s*from (-?[\d.]+)deg/s
+      .exec(buildClickyCss({ frameBevelConic: true, ...cfg }))[1];
+    expect(parseFloat(from({}))).toBe(0);
+    expect(parseFloat(from({ lightAngleX: 50, lightAngleY: 25 }))).toBe(0);
+    // Light moved to the right of centre: azimuth 90deg, so the ring turns 90deg.
+    expect(parseFloat(from({ lightAngleX: 100, lightAngleY: 50 }))).toBeCloseTo(90, 1);
+    // Light moved to the left of centre: azimuth -90deg, wrapped to 270deg.
+    expect(parseFloat(from({ lightAngleX: 0, lightAngleY: 50 }))).toBeCloseTo(270, 1);
+  });
 });
 
 describe('equal ring + flush-gated reveal (owner invariants)', () => {

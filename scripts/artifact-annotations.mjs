@@ -672,7 +672,10 @@ export const CSS_VAR_GROUPS = {
     tacticalObjective:
       "Only emitted when `frameBevelConic: true`; feed the " +
       '`.btn-housing::after` conic-gradient ring’s transition-zone stop ' +
-      'positions.',
+      'positions. The ring’s `from` angle follows Light X/Y (issue #48, ' +
+      'frameBevelConicRotationDeg): 0deg at the default light, so default ' +
+      'output is unchanged, and turned by the light azimuth’s offset from ' +
+      'the default light otherwise.',
   },
   'animation-duration': {
     vars: ['--duration', '--press-duration'],
