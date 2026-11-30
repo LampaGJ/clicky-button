@@ -101,10 +101,10 @@
 @supports (width: 1cqi) {
     :root {
       --housing-width: calc((100cqw - var(--housing-height) * 0.1763) / (1 + 0.1763 * 0));
-      --housing-height: calc(max(var(--frame-width), var(--wall-h)) + var(--container-height) - var(--wall-h) + var(--frame-width) + var(--skew-widen-y));
+      --housing-height: calc(max(var(--frame-width), var(--wall-h)) + var(--container-height) - var(--wall-h) + var(--frame-width));
       --skew-base-w: calc(100cqw - 100cqh * 0.1763);
       --skew-base-h: calc(100cqh - var(--skew-base-w) * 0);
-      --skew-widen-y: calc(var(--skew-base-w) * 0);
+      --skew-widen-y: 0px;
       --frame-width: 13.7255cqmin;
       --container-width: calc(var(--skew-base-w) - 2 * var(--frame-width));
       --container-height: min(calc(var(--skew-base-h) - var(--frame-width)), calc((var(--skew-base-h) - 2 * var(--frame-width)) / 0.84));
@@ -140,6 +140,7 @@
     }
     :root .btn-housing {
       margin-inline: auto;
+      margin-top: calc((100cqh - var(--housing-height)) / 2);
     }
   }
 
