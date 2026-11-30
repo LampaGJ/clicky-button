@@ -95,10 +95,10 @@
 @supports (width: 1cqi) {
     .contact-cta-host {
       --housing-width: 100cqw;
-      --housing-height: 100cqh;
-      --frame-width: 12.069cqmin;
+      --housing-height: calc(max(var(--frame-width), var(--wall-h)) + var(--container-height) - var(--wall-h) + var(--frame-width));
+      --frame-width: 13.7255cqmin;
       --container-width: calc(100cqw - 2 * var(--frame-width));
-      --container-height: calc(100cqh - 2 * var(--frame-width));
+      --container-height: min(calc(100cqh - var(--frame-width)), calc((100cqh - 2 * var(--frame-width)) / 0.84));
       --wall-h: calc(var(--container-height) * 0.16);
       --press-translate: calc(var(--container-height) * 0.16);
       --toggle-height: calc(var(--press-translate) * 0.5);

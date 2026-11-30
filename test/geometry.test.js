@@ -359,3 +359,81 @@ describe('deep walls: proud keycap rises above the plate (channel-centred ring)'
     expect(channelTopRing).toBeCloseTo(wallH, 5);                    // rises above the plate
   });
 });
+
+// Live any-ratio geometry (issue #96). Evaluates the `@supports (width: 1cqi)`
+// override numerically against a `.btn-scale` box of W x H px, so the live
+// path is checked at the authored size (must reproduce the baked px) and under
+// resize (the #90 ring invariant must still hold).
+function evalLiveVars(cfg, W, H, overrides = {}) {
+  const css = buildClickyCss(cfg);
+  const start = css.indexOf('@supports (width: 1cqi)');
+  const block = css.slice(start, css.indexOf('\n  }', start));
+  const decls = [...block.matchAll(/^\s*(--[\w-]+):\s*(.+);$/gm)].map(m => [m[1], m[2]]);
+  const env = {};
+  const toJs = expr => expr
+    .replace(/var\((--[\w-]+)\)/g, (_, n) => `(${env[n]})`)
+    .replace(/([\d.]+)cqmin/g, (_, n) => `(${n}*${Math.min(W, H)}/100)`)
+    .replace(/([\d.]+)cqw/g, (_, n) => `(${n}*${W}/100)`)
+    .replace(/([\d.]+)cqh/g, (_, n) => `(${n}*${H}/100)`)
+    .replace(/([\d.]+)px/g, '$1')
+    .replace(/\bcalc\(/g, '(')
+    .replace(/\bmin\(/g, 'Math.min(')
+    .replace(/\bmax\(/g, 'Math.max(');
+  Object.assign(env, overrides);
+  const wanted = decls.filter(([n]) => !(n in overrides) &&
+    /^--(housing-width|housing-height|skew-base-[wh]|skew-widen-y|frame-width|container-width|container-height|wall-h|radius|radius-bot)$/.test(n));
+  // Resolve in dependency order (declaration order is not dependency order).
+  for (let pass = 0; pass < 6; pass++) {
+    for (const [name, expr] of wanted) {
+      if (name in env) continue;
+      const deps = [...expr.matchAll(/var\((--[\w-]+)\)/g)].map(m => m[1]);
+      if (deps.every(d => d in env)) env[name] = Function(`return ${toJs(expr)}`)();
+    }
+  }
+  return env;
+}
+
+describe('live any-ratio geometry (issue #96)', () => {
+  const px = v => parseFloat(v);
+  const cases = [
+    ['default', {}],
+    ['deep wall (wallH > fw)', { wallHRatio: 30 }],
+    ['shallow wall (wallH < fw)', { wallHRatio: 5 }],
+    ['frameless', { frameEnabled: false }],
+  ];
+
+  it.each(cases)('%s: the live block reproduces the baked px at the authored box', (_, cfg) => {
+    const v = buildClickyVars(cfg);
+    const live = evalLiveVars(cfg, px(v['--housing-width']), px(v['--housing-height']));
+    expect(live['--frame-width']).toBeCloseTo(px(v['--frame-width']), 1);
+    expect(live['--container-width']).toBeCloseTo(px(v['--container-width']), 1);
+    // Precision 0 (< 0.5px): the baked path rounds wallH to whole px, the live
+    // path does not, so a shallow wall (wallH < fw branch) drifts sub-pixel.
+    expect(live['--container-height']).toBeCloseTo(px(v['--container-height']), 0);
+  });
+
+  it.each(cases)('%s: Rh === R + fw and H = max(fw,wallH) + faceH + fw hold under live resize', (_, cfg) => {
+    for (const [W, H] of [[104, 51], [416, 204], [300, 102], [208, 300]]) {
+      const l = evalLiveVars(cfg, W, H);
+      const halfMin = Math.min(l['--housing-width'], l['--housing-height']) / 2;
+      expect(l['--radius-bot']).toBeCloseTo(Math.min(l['--radius'] + l['--frame-width'], halfMin), 6);
+      const fw = l['--frame-width'], wallH = l['--wall-h'], ch = l['--container-height'];
+      expect(Math.max(fw, wallH) + (ch - wallH) + fw).toBeCloseTo(H, 6);
+      expect(l['--housing-height']).toBeCloseTo(H, 6);
+    }
+  });
+
+  it.each([...cases, ['skew X+Y', { skewXAngle: 10, skewYAngle: 4 }]])(
+    '%s: overriding --container-height moves the housing box and the ring together', (_, cfg) => {
+    const base = evalLiveVars(cfg, 208, 102);
+    const ch = 60;
+    const l = evalLiveVars(cfg, 208, 102, { '--container-height': ch });
+    const fw = l['--frame-width'], wallH = l['--wall-h'];
+    expect(wallH).toBeCloseTo(ch * (cfg.wallHRatio ?? 16) / 100, 6);
+    const expectH = Math.max(fw, wallH) + ch - wallH + fw + (l['--skew-widen-y'] ?? 0);
+    expect(l['--housing-height']).toBeCloseTo(expectH, 6);
+    expect(l['--housing-height']).toBeLessThan(base['--housing-height']);
+    const halfMin = Math.min(l['--housing-width'], l['--housing-height']) / 2;
+    expect(l['--radius-bot']).toBeCloseTo(Math.min(l['--radius'] + fw, halfMin), 6);
+  });
+});

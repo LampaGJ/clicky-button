@@ -97,10 +97,10 @@
 @supports (width: 1cqi) {
     :root {
       --housing-width: 100cqw;
-      --housing-height: 100cqh;
+      --housing-height: calc(max(var(--frame-width), var(--wall-h)) + var(--container-height) - var(--wall-h) + var(--frame-width));
       --frame-width: 0px;
       --container-width: calc(100cqw - 2 * var(--frame-width));
-      --container-height: calc(100cqh - 2 * var(--frame-width));
+      --container-height: calc(100cqh - var(--frame-width));
       --wall-h: calc(var(--container-height) * 0.16);
       --press-translate: calc(var(--container-height) * 0.16);
       --toggle-height: calc(var(--press-translate) * 0.5);

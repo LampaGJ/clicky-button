@@ -97,13 +97,13 @@
 @supports (width: 1cqi) {
     :root {
       --housing-width: 100cqw;
-      --housing-height: 100cqh;
+      --housing-height: calc(max(var(--frame-width), var(--wall-h)) + var(--container-height) - var(--wall-h) + var(--frame-width) + var(--skew-widen-y));
       --skew-base-w: calc(100cqw - 100cqh * 0.2126);
       --skew-base-h: calc(100cqh - var(--skew-base-w) * 0);
       --skew-widen-y: calc(var(--skew-base-w) * 0);
-      --frame-width: 12.069cqmin;
+      --frame-width: 13.7255cqmin;
       --container-width: calc(var(--skew-base-w) - 2 * var(--frame-width));
-      --container-height: calc(var(--skew-base-h) - 2 * var(--frame-width));
+      --container-height: min(calc(var(--skew-base-h) - var(--frame-width)), calc((var(--skew-base-h) - 2 * var(--frame-width)) / 0.84));
       --wall-h: calc(var(--container-height) * 0.16);
       --press-translate: calc(var(--container-height) * 0.16);
       --toggle-height: calc(var(--press-translate) * 0.5);
