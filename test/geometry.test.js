@@ -317,9 +317,11 @@ describe('equal ring + flush-gated reveal (owner invariants)', () => {
   it('shadow keyframes hold resting until flush and clear it on the way back up', () => {
     const css = buildClickyCss({ wallHRatio: 16, pressDepthRatio: 32 });
     const kf = css.match(/@keyframes clicky-shadow-cycle[^{]*\{[\s\S]*?\n\}/)[0];
-    const [, flushDown] = kf.match(/0%, ([\d.]+)% \{ box-shadow: var\(--face-shadow-resting\)/);
-    const [, bottom]    = kf.match(/([\d.]+)%\s+\{ box-shadow: var\(--face-shadow-pressed\)/);
-    const [, flushUp]   = kf.match(/([\d.]+)%, 100% \{ box-shadow: var\(--face-shadow-resting\)/);
+    // Issue #50: the cycle crossfades the pre-painted recess layer by opacity
+    // (0 = resting, 1 = pressed) — same flush-gated offsets as before.
+    const [, flushDown] = kf.match(/0%, ([\d.]+)% \{ opacity: 0; \}/);
+    const [, bottom]    = kf.match(/([\d.]+)%\s+\{ opacity: 1; \}/);
+    const [, flushUp]   = kf.match(/([\d.]+)%, 100% \{ opacity: 0; \}/);
     expect(parseFloat(flushDown)).toBeGreaterThan(0);
     expect(parseFloat(flushDown)).toBeLessThan(parseFloat(bottom));
     expect(parseFloat(flushUp)).toBeGreaterThan(parseFloat(bottom));

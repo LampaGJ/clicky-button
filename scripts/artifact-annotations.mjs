@@ -193,6 +193,22 @@ export const ELEMENT_ANNOTATIONS = {
       '`.btn-face`, background gradient from the button-wall vars, ' +
       'mirrors `.btn-face`’s transform via KEYCAP_Y.',
   },
+  'btn-press': {
+    selector: 'btn-press',
+    producedBy: 'buildFaceInner / buildClickFaceCss (lib/clicky-button.js)',
+    displayName: 'Click-Mode Press Crossfade Layer (Issue #50)',
+    strategicPurpose:
+      'Keeps the JS-driven click press off the main thread: the pressed ' +
+      'color and recess shadow are pre-painted on this layer and faded in ' +
+      'by opacity (a compositor property) instead of animating ' +
+      '`.btn-face` box-shadow/background-color on every keyframe tick.',
+    tacticalObjective:
+      'Empty aria-hidden first child of a click-mode `.btn-face`, z-index ' +
+      '-1 inside the isolated face; `::before` paints `--face-pressed` ' +
+      'over the face background images and resting shadow stack, ' +
+      '`::after` paints `--face-shadow-recess`; both opacity 0 at rest, ' +
+      'will-change scoped to `.clicky-press`.',
+  },
   'clicky-btn': {
     selector: 'clicky-btn',
     producedBy: 'buildClickFaceCss (lib/clicky-button.js)',
@@ -569,7 +585,7 @@ export const CSS_VAR_GROUPS = {
       'when frameless).',
   },
   'face-shadow': {
-    vars: ['--face-shadow-resting', '--face-shadow-pressed'],
+    vars: ['--face-shadow-resting', '--face-shadow-pressed', '--face-shadow-recess'],
     displayName: 'Face Inset Shadow Vars',
     strategicPurpose:
       'The multi-layer inset shadow (buildFaceShadow) that makes the ' +
@@ -582,7 +598,9 @@ export const CSS_VAR_GROUPS = {
       '`--face-shadow-pressed` (the pressed stack, UNLESS the key never ' +
       'travels past flush — resolveShadowTiming’s `animates` gate — in ' +
       'which case it equals resting, since nothing can shadow a key ' +
-      'that never enters the channel).',
+      'that never enters the channel); `--face-shadow-recess` (only the ' +
+      'press-grown recess layers, same gate, faded in on `.btn-press::after` ' +
+      'by the click-mode opacity crossfade, issue #50).',
   },
   'rim-highlight': {
     vars: ['--rim-shadow'],
@@ -753,8 +771,10 @@ export const KEYFRAME_GROUPS = {
       'own offset math (the recess-shadow timing in particular is ' +
       'geometry-derived and asymmetric between press/release).',
     tacticalObjective:
-      'Bound to `.clicky-btn.clicky-press .btn-face` via one ' +
-      'animation-name list with matching per-keyframe durations/delays.',
+      'clicky-transform-cycle animates `.btn-face`/`.btn-wall` transform; ' +
+      'clicky-shadow-cycle and clicky-color-cycle animate only the opacity ' +
+      'of the pre-painted `.btn-press::after`/`::before` layers (issue #50 ' +
+      'crossfade), each with its own duration/delay.',
   },
   'click-mode-icon-cycle': {
     names: ['clicky-icon-color-cycle'],
