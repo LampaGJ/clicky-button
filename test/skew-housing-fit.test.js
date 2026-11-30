@@ -31,3 +31,28 @@ describe('live housing width reserves the skew (sheared box fits wrapper)', () =
     expect(housingWidthLines(css)).toContain('--housing-width: 100cqw;');
   });
 });
+
+// The skew splits the reserved width evenly on each side (H*tanX/2), so the
+// housing's LAYOUT box must sit centred in its wrapper; left-aligned, the
+// sheared bounding box overhangs the wrapper's left edge by that amount.
+const housingCentreRules = css =>
+  css.match(/\.btn-housing\s*\{[^}]*margin-inline:\s*auto;[^}]*\}/g) || [];
+
+describe('skewed live housing is centred in its wrapper', () => {
+  it('skewX: emits margin-inline: auto on .btn-housing inside the cq block', () => {
+    const css = buildClickyCss({ containerWidth: 180, containerHeight: 88, skewXAngle: 12 });
+    const supports = css.slice(css.indexOf('@supports (width: 1cqi)'));
+    expect(housingCentreRules(supports).length).toBeGreaterThan(0);
+  });
+
+  it('skewX and skewY: emits the centring rule', () => {
+    const css = buildClickyCss({ containerWidth: 180, containerHeight: 88, skewXAngle: 12, skewYAngle: 5 });
+    expect(housingCentreRules(css).length).toBeGreaterThan(0);
+  });
+
+  it('no skew: emits no centring rule', () => {
+    const css = buildClickyCss({ containerWidth: 180, containerHeight: 88 });
+    expect(housingCentreRules(css)).toEqual([]);
+    expect(css).not.toContain('margin-inline: auto');
+  });
+});
