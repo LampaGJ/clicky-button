@@ -204,6 +204,8 @@ export const ClickyConfigSchema = z.strictObject({
   seat: z.boolean(),
   castShadow: z.boolean(),
   ambientOcclusion: z.boolean(),
+  // Reflection (#59): -webkit-box-reflect on .btn-housing; false = off (D3).
+  reflection: z.boolean(),
 
   // Unclipped focus ring (issue #58). false = off (D3).
   focusUnclipped: z.boolean(),

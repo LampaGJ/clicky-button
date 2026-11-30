@@ -29,6 +29,7 @@ const AXES = {
   seat: [true],
   castShadow: [true],
   ambientOcclusion: [true],
+  reflection: [true],
   restingShade: [false],
   specularIndependent: [false],
   useButtonWallColor: [true],

@@ -79,7 +79,10 @@ export const ELEMENT_ANNOTATIONS = {
       'the 3-stop chrome gradient (or transparent when frameless), ' +
       'applies the bevel box-shadow or drop-shadow filter (issue #54 ' +
       'frameless fix), and — when skew is active — carries the ' +
-      'parallelogram shear as the shared clip boundary (issue #40).',
+      'parallelogram shear as the shared clip boundary (issue #40). ' +
+      'With config key `reflection` (boolean, default false, #59) it ' +
+      'also carries `-webkit-box-reflect`, a fading mirror below, with ' +
+      'no extra DOM; Firefox shows no reflection.',
   },
   'btn-housing--segmented': {
     selector: 'btn-housing--segmented',
@@ -307,7 +310,10 @@ export const ELEMENT_ANNOTATIONS = {
       'Gated on config keys `seat` or `ambientOcclusion` (both boolean, ' +
       'default false, D3). First child of `.btn-slot`, before ' +
       '`.btn-housing`, absolutely positioned with no z-index so the ' +
-      'housing paints above it by DOM order.',
+      'housing paints above it by DOM order. Inset by ' +
+      '`--slot-breathing-room` when the slot is padded, so it covers the ' +
+      'housing box only. With `seat` on it paints the recessed plate. ' +
+      'Its presence shifts every later slot child one nth-child position.',
   },
   'btn-seat::after': {
     selector: 'btn-seat::after',
@@ -317,8 +323,8 @@ export const ELEMENT_ANNOTATIONS = {
       'Hosts the dark crease where the key meets its seat (#62).',
     tacticalObjective:
       'Emitted only when config key `ambientOcclusion` (boolean, default ' +
-      'false) is on. Empty overlay filling the seat box; paint arrives ' +
-      'with #62.',
+      'false) is on. Overlay filling the seat box, painting a tight dark ' +
+      'outer box-shadow that follows the inherited radius.',
   },
   'btn-cast': {
     selector: 'btn-cast',
@@ -331,7 +337,9 @@ export const ELEMENT_ANNOTATIONS = {
       'Gated on config key `castShadow` (boolean, default false, D3) and ' +
       'the segmented housing. One empty `<div class="btn-cast">` per ' +
       'segment inside `.btn-slot`, after the glows so their nth-child ' +
-      'positions are unchanged.',
+      'positions are unchanged; each is placed over its segment by ' +
+      'nth-child and paints an outer shadow right and down. The ' +
+      'separate-layout cast (a `.btn-housing` filter) is not built.',
   },
   'btn-label': {
     selector: 'btn-label',

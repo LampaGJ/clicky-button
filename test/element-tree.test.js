@@ -114,3 +114,78 @@ describe('#56 v2 element tree: gated nodes', () => {
     expect(ELEMENT_ANNOTATIONS['btn-face::after']).toBeUndefined();
   });
 });
+
+// ── Wave A (#59-#62): paint for the slot children ──────────────────────────
+// Top-level children of `.btn-slot`, in DOM order, by class (string walk:
+// the test environment is node, no DOM).
+function slotChildren(html) {
+  const start = html.indexOf('<div class="btn-slot">');
+  const re = /<div class="([^"]*)"|<\/div>/g;
+  re.lastIndex = start + '<div class="btn-slot">'.length;
+  const out = [];
+  let depth = 0;
+  let m;
+  while ((m = re.exec(html))) {
+    if (m[1] !== undefined) {
+      if (depth === 0) out.push(m[1]);
+      depth++;
+    } else {
+      if (depth === 0) break;
+      depth--;
+    }
+  }
+  return out;
+}
+// segment index → `nth-child` position, read from the per-segment rules.
+function perSegmentPositions(css, cls) {
+  const re = new RegExp(`\\.${cls}:nth-child\\((\\d+)\\) \\{\\s*left: calc\\((?:[^+;]*\\+ )?var\\(--housing-width\\) / \\d+ \\* (\\d+)\\)`, 'g');
+  const map = new Map();
+  let m;
+  while ((m = re.exec(css))) map.set(Number(m[2]), Number(m[1]));
+  return map;
+}
+const SEG3 = { housingLayout: 'segmented', groupLabel: 'g', gridWrap: 'nowrap' };
+
+describe('wave A: #59 reflection, #60 seat, #61 cast shadow, #62 ambient occlusion', () => {
+  it('#59 reflection defaults off and is a strict boolean', () => {
+    expect(defaultClickyConfig.reflection).toBe(false);
+    expect(() => buildClickyCss({ reflection: 'yes' })).toThrow('"reflection" expected boolean');
+    expect(ClickyConfigSchema.shape.reflection.safeParse(true).success).toBe(true);
+    expect(ClickyConfigSchema.shape.reflection.safeParse('yes').success).toBe(false);
+  });
+
+  it('#59 reflection is -webkit-box-reflect on .btn-housing, gated, with no extra DOM', () => {
+    expect(buildClickyCss()).not.toContain('box-reflect');
+    const css = buildClickyCss({ reflection: true });
+    expect(css).toMatch(/\.btn-housing \{[^}]*-webkit-box-reflect: below/);
+    expect(buildClickyHtml({ label: 'P', config: { reflection: true } })).toBe(buildClickyHtml({ label: 'P' }));
+  });
+
+  it('#60 seat + glow (segmented): every per-segment glow and cast rule targets the real child position', () => {
+    for (const seat of [false, true]) {
+      const cfg = { ...SEG3, glowColor: '#ffcc33', seat, castShadow: true };
+      const kids = slotChildren(buildClickyGroupHtml(cfg));
+      const css = buildClickyCss(cfg);
+      for (const cls of ['btn-glow', 'btn-cast']) {
+        const real = kids.map((c, i) => [c, i + 1]).filter(([c]) => c === cls).map(([, p]) => p);
+        expect(real.length, cls).toBeGreaterThan(1);
+        const ruled = perSegmentPositions(css, cls);
+        expect(ruled.size, `${cls} seat=${seat}`).toBe(real.length);
+        real.forEach((pos, i) => expect(ruled.get(i), `${cls} seg ${i} seat=${seat}`).toBe(pos));
+      }
+    }
+  });
+
+  it('#60 seat paints a plate and stays inside the slot padding when the slot is padded', () => {
+    expect(buildClickyCss({ seat: true })).toMatch(/\.btn-seat \{[^}]*inset: 0;[^}]*background/);
+    expect(buildClickyCss({ seat: true, glowColor: '#ffcc33' })).toMatch(/\.btn-seat \{[^}]*inset: var\(--slot-breathing-room\);/);
+  });
+
+  it('#62 ambient occlusion paints a dark crease only when on', () => {
+    expect(buildClickyCss({ ambientOcclusion: true })).toMatch(/\.btn-seat::after \{[^}]*box-shadow: 0 0 /);
+  });
+
+  it('#61 cast shadow paints a shadow per segment', () => {
+    expect(buildClickyCss({ ...SEG3, castShadow: true })).toMatch(/\.btn-cast \{[^}]*box-shadow:/);
+  });
+});
