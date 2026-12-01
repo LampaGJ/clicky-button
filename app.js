@@ -86,8 +86,19 @@ const CONFIGURATOR_DEFAULT = {
   iconName:                  'send',  // paper-airplane glyph on the SUBMIT face
 };
 
+// Frame colours follow the face (owner decision "Follow the face"): the app
+// never seeds the library's silver frame keys. A frame key is present in
+// `state` only after the user sets it (or a loaded style carries it); an
+// absent key lets the library derive the frame from the face (#47).
+const FRAME_COLOR_KEYS = ['frameColorHi', 'frameColor', 'frameColorLo'];
+function withoutFrameColors(config) {
+  const out = { ...config };
+  for (const k of FRAME_COLOR_KEYS) delete out[k];
+  return out;
+}
+
 const state = {
-  ...defaultClickyConfig,
+  ...withoutFrameColors(defaultClickyConfig),
   ...CONFIGURATOR_DEFAULT,
   // Generator-UI-only keys (never exported to consumers)
   previewBg:    'light',
@@ -129,7 +140,21 @@ function updateUnitReadouts() {
   set('btn-icon-gap-px', state.iconGapEm * fontPx);
 }
 
+// Show each frame colour control as the user's value if set, else the value
+// the library derives from the current face. Never writes `state`, so an
+// unset frame key stays unset and keeps following the face.
+function syncFrameColorInputs() {
+  const v = buildClickyVars({ faceColor: state.faceColor });
+  const derived = { frameColorHi: v['--frame-color-hi'], frameColor: v['--frame-color'], frameColorLo: v['--frame-color-lo'] };
+  for (const [id, key] of [['btn-frame-color-hi', 'frameColorHi'], ['btn-frame-color', 'frameColor'], ['btn-frame-color-lo', 'frameColorLo']]) {
+    const el = $(id);
+    const val = state[key] ?? derived[key];
+    if (el && /^#[0-9a-f]{6}$/i.test(val)) el.value = val;
+  }
+}
+
 function updatePreview() {
+  syncFrameColorInputs();
   updateUnitReadouts();
   const css = buildCss(state, ':root');
 
@@ -1027,7 +1052,7 @@ function renderGalleryPicker() {
     // not an override on the current state (otherwise a prior icon/skew/etc.
     // would leak in and the loaded preset wouldn't match the gallery tile).
     // Contrast the Material picker above, which is deliberately a style overlay.
-    if (tile) applyStyleConfig({ ...defaultClickyConfig, ...tile.config });
+    if (tile) applyStyleConfig({ ...withoutFrameColors(defaultClickyConfig), ...tile.config }, { replace: true });
   });
 }
 
@@ -1042,7 +1067,8 @@ function wireTestInLayout() {
     // (previewBg, view3dRotate*, iconOnlyAriaLabel) that the engine's strict
     // validator would reject in the playground.
     const config = {};
-    for (const key of Object.keys(defaultClickyConfig)) config[key] = state[key];
+    // An unset frame colour key stays absent so the playground derives it too.
+    for (const key of Object.keys(defaultClickyConfig)) if (state[key] !== undefined) config[key] = state[key];
     try { localStorage.setItem('clicky-playground-config', JSON.stringify(config)); } catch { /* private mode: fall through to samples */ }
     window.location.href = `gallery.html${__v ? `?v=${__v}` : ''}#playground`;
   });
@@ -1104,17 +1130,25 @@ function saveSavedStyles(styles) {
 function extractStyleConfig() {
   const config = {};
   for (const key of Object.keys(defaultClickyConfig)) {
-    config[key] = state[key];
+    if (state[key] !== undefined) config[key] = state[key];
   }
   return config;
 }
 
-function applyStyleConfig(config) {
+// `replace`: the config is a COMPLETE look (gallery tile, saved style, reset),
+// so a frame colour key it does not carry returns to "derived from the face"
+// instead of keeping a value the user set before. Overlays (material presets,
+// shape presets) leave the user's frame colours alone.
+function applyStyleConfig(config, { replace = false } = {}) {
   // Issue #97: a style saved before #97 carries the pre-#97 px frame/inset/gap keys.
   // Convert explicitly so it opens with its own look, never read as %.
+  const incoming = config;
   config = migrateLegacyClickyConfig(config);
   for (const key of Object.keys(defaultClickyConfig)) {
     if (key in config) state[key] = config[key];
+  }
+  if (replace) {
+    for (const k of FRAME_COLOR_KEYS) if (!(k in incoming)) delete state[k];
   }
   syncAllControls();
   updatePreview();
@@ -1142,7 +1176,8 @@ function syncAllControls() {
       case 'select':
       case 'text': {
         const el = $(ctrl.id);
-        if (el) el.value = state[ctrl.stateKey];
+        // An unset frame colour key is shown by syncFrameColorInputs (updatePreview).
+        if (el && state[ctrl.stateKey] !== undefined) el.value = state[ctrl.stateKey];
         break;
       }
       case 'checkbox': {
@@ -1218,7 +1253,7 @@ function renderStylePicker() {
     const idx = parseInt(e.target.value);
     const styles = loadSavedStyles();
     if (styles[idx]) {
-      applyStyleConfig(styles[idx].config);
+      applyStyleConfig(styles[idx].config, { replace: true });
       const updateBtn = $('style-update-btn');
       const deleteBtn = $('style-delete-btn');
       if (updateBtn) updateBtn.style.display = '';
@@ -1255,7 +1290,7 @@ function renderStylePicker() {
 
   $('style-reset-btn')?.addEventListener('click', () => {
     if (!confirm('Reset button style to defaults? Your saved styles won\'t be affected.')) return;
-    applyStyleConfig({ ...defaultClickyConfig, ...CONFIGURATOR_DEFAULT });
+    applyStyleConfig({ ...withoutFrameColors(defaultClickyConfig), ...CONFIGURATOR_DEFAULT }, { replace: true });
   });
 
   $('style-export-btn')?.addEventListener('click', () => {
