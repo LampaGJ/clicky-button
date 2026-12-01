@@ -199,6 +199,9 @@ function isExcludedClass(cls) {
     { rimIndependent: true },
     // Seat ambient-occlusion crease (issue #62) — `.btn-seat::after`.
     { ambientOcclusion: true },
+    // Material overlay (#70) and wear band (#79) — `.btn-face-top::before`
+    // and `.btn-face-top::after`.
+    { materialOverlay: 'brushed', wearBand: true },
   ];
 
   async function discoverPseudoSelectors(lib) {
@@ -209,6 +212,8 @@ function isExcludedClass(cls) {
       const fullCss = lib.buildClickyCss(cfg);
       if (fullCss.includes('.btn-face::before')) found.add('btn-face::before');
       if (fullCss.includes('.btn-seat::after')) found.add('btn-seat::after');
+      if (fullCss.includes('.btn-face-top::before')) found.add('btn-face-top::before');
+      if (fullCss.includes('.btn-face-top::after')) found.add('btn-face-top::after');
     }
     return found;
   }
@@ -309,7 +314,7 @@ async function compileManifest() {
   const domElements = {};
   for (const [elId, def] of Object.entries(ELEMENT_ANNOTATIONS)) {
     const id = `element:${elId}`;
-    const discovered = def.selector.endsWith('::before')
+    const discovered = def.selector.includes('::')
       ? discoveredPseudoSelectors.has(def.selector)
       : discoveredClasses.has(def.selector);
     const missingTags = REQUIRED_TAGS.filter(t => !def[t]);

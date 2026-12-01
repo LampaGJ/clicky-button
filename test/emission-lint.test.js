@@ -39,6 +39,8 @@ const AXES = {
   lightSwitch: [true],
   keycapSkirt: [true],
   capStyle: ['keycap'],
+  materialOverlay: ['brushed', 'grain'],
+  wearBand: [true],
   restingShade: [false],
   specularIndependent: [false],
   useButtonWallColor: [true],

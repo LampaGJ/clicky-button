@@ -198,6 +198,33 @@ export const ELEMENT_ANNOTATIONS = {
       '`capStyle` \'keycap\' (#43, default \'flat\') turns on the skirt ' +
       'and `dishedTop` and floors `dish` at 35 and `wallHRatio` at 24.',
   },
+  'btn-face-top::before': {
+    selector: 'btn-face-top::before',
+    producedBy: 'buildFaceTopCss (lib/clicky-button.js)',
+    displayName: 'Face-Top Material Overlay (Issue #70)',
+    strategicPurpose:
+      'Separates material from colour: a texture on its own blended ' +
+      'layer instead of hand-tuned knobs in the face gradient and ' +
+      'specular stack (#70, design §1).',
+    tacticalObjective:
+      'Emitted only when config key `materialOverlay` (enum ' +
+      '\'none\' | \'brushed\' | \'grain\', default \'none\', D3) is not ' +
+      '\'none\'. Fills `.btn-face-top` with a CSS-gradient texture ' +
+      '(repeating linear for brushed, repeating radial/conic for grain; no ' +
+      'SVG filter, no feTurbulence) blended with `mix-blend-mode: soft-light`.',
+  },
+  'btn-face-top::after': {
+    selector: 'btn-face-top::after',
+    producedBy: 'buildFaceTopCss (lib/clicky-button.js)',
+    displayName: 'Face-Top Wear Band (Issue #79)',
+    strategicPurpose:
+      'A subtle lighter band where a thumb has worn the finish, on its ' +
+      'own layer so it does not move with press-darken (#79, design §1).',
+    tacticalObjective:
+      'Emitted only when config key `wearBand` (boolean, default false, ' +
+      'D3) is on. A soft white radial-gradient patch just below centre of ' +
+      '`.btn-face-top`, plain alpha compositing, pointer-events none.',
+  },
   'btn-wall': {
     selector: 'btn-wall',
     producedBy: 'buildButtonWallCss (lib/clicky-button.js)',

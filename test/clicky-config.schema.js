@@ -219,6 +219,9 @@ export const ClickyConfigSchema = z.strictObject({
   // #71 skirt, #43 keycap archetype. false / 'flat' = off (D3).
   keycapSkirt: z.boolean(),
   capStyle: z.enum(['flat', 'keycap']),
+  // #70 material overlay, #79 wear band. 'none' / false = off (D3).
+  materialOverlay: z.enum(['none', 'brushed', 'grain']),
+  wearBand: z.boolean(),
 
   // Unclipped focus ring (issue #58). false = off (D3).
   focusUnclipped: z.boolean(),
