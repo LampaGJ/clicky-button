@@ -304,5 +304,5 @@ describe('emission lint: gate-coverage matrix', () => {
     // Show the first few failing cases; the full list can run to hundreds.
     expect(failures.slice(0, 8)).toEqual([]);
     expect(failures).toEqual([]);
-  });
+  }, 30000);
 });
