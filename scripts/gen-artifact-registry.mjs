@@ -202,6 +202,9 @@ function isExcludedClass(cls) {
     // Material overlay (#70) and wear band (#79) — `.btn-face-top::before`
     // and `.btn-face-top::after`.
     { materialOverlay: 'brushed', wearBand: true },
+    // Backlight bleed (#65) and attention pulse (#63) — `.btn-slot::before`
+    // and `.btn-slot::after`.
+    { backlightBleed: true, attentionPulse: true },
   ];
 
   async function discoverPseudoSelectors(lib) {
@@ -214,6 +217,8 @@ function isExcludedClass(cls) {
       if (fullCss.includes('.btn-seat::after')) found.add('btn-seat::after');
       if (fullCss.includes('.btn-face-top::before')) found.add('btn-face-top::before');
       if (fullCss.includes('.btn-face-top::after')) found.add('btn-face-top::after');
+      if (fullCss.includes('.btn-slot::before')) found.add('btn-slot::before');
+      if (fullCss.includes('.btn-slot::after')) found.add('btn-slot::after');
     }
     return found;
   }

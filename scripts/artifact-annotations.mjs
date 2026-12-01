@@ -336,7 +336,11 @@ export const ELEMENT_ANNOTATIONS = {
     tacticalObjective:
       'Emitted only when a slot feature is active (`slotActive`: ' +
       '`glowColor` set), so default output is byte-identical (D3). ' +
-      'No overflow or isolation, so the glow halo is never clipped.',
+      'No overflow or isolation, so the glow halo is never clipped. ' +
+      'Also emitted for `seat`, `ambientOcclusion`, segmented ' +
+      '`castShadow`, `attentionPulse` (#63), `backlightBleed` (#65) and ' +
+      'segmented `groupRing` (#66), which outlines the slot as a ' +
+      'selection ring around the segment bank.',
   },
   'btn-glow': {
     selector: 'btn-glow',
@@ -390,8 +394,34 @@ export const ELEMENT_ANNOTATIONS = {
       'the segmented housing. One empty `<div class="btn-cast">` per ' +
       'segment inside `.btn-slot`, after the glows so their nth-child ' +
       'positions are unchanged; each is placed over its segment by ' +
-      'nth-child and paints an outer shadow right and down. The ' +
-      'separate-layout cast (a `.btn-housing` filter) is not built.',
+      'nth-child and paints an outer shadow right and down. On a ' +
+      'separate (non-segmented) housing `castShadow` instead adds a ' +
+      'frame-level `drop-shadow` filter on `.btn-housing` (no DOM).',
+  },
+  'btn-slot::before': {
+    selector: 'btn-slot::before',
+    producedBy: 'buildGridCss (lib/clicky-button.js)',
+    displayName: 'Backlight Bleed (Epic #56; Issue #65)',
+    strategicPurpose:
+      'Light escaping around the key from behind (backlit keyboard): the ' +
+      'housing glows, not the face, so it lives on the slot layer.',
+    tacticalObjective:
+      'Emitted only when config key `backlightBleed` (boolean, default ' +
+      'false, D3) is on. Absolute overlay over the housing box (inset by ' +
+      'the slot padding), painted before the housing by DOM order, with a ' +
+      'warm outer box-shadow.',
+  },
+  'btn-slot::after': {
+    selector: 'btn-slot::after',
+    producedBy: 'buildGridCss (lib/clicky-button.js)',
+    displayName: 'Attention Pulse (Epic #56; Issue #63)',
+    strategicPurpose:
+      'A "press me" breathing glow for demos, onboarding and empty states.',
+    tacticalObjective:
+      'Emitted only when config key `attentionPulse` (boolean, default ' +
+      'false, D3) is on. Outer box-shadow halo whose opacity runs ' +
+      '`clicky-attention-pulse` only under prefers-reduced-motion: ' +
+      'no-preference; reduced motion sets `animation: none` (opacity 0).',
   },
   'btn-label': {
     selector: 'btn-label',
@@ -885,6 +915,16 @@ export const CSS_VAR_GROUPS = {
 // ── Keyframe groups ────────────────────────────────────────────────────
 // id → { names: [...], producedBy, displayName, strategicPurpose, tacticalObjective }
 export const KEYFRAME_GROUPS = {
+  'attention-pulse': {
+    names: ['clicky-attention-pulse'],
+    producedBy: 'buildGridCss (lib/clicky-button.js)',
+    displayName: 'Attention Pulse Breathing (Issue #63)',
+    strategicPurpose:
+      'Drives the `attentionPulse` breathing glow on `.btn-slot::after`.',
+    tacticalObjective:
+      'Opacity 0 to 1 to 0 over 2.4s, infinite; bound only inside ' +
+      '`@media (prefers-reduced-motion: no-preference)`.',
+  },
   'glow-channel-cycle': {
     names: ['clicky-glow-channel-cycle'],
     producedBy: 'buildClickFaceCss (lib/clicky-button.js)',

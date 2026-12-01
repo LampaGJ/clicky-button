@@ -204,6 +204,10 @@ export const ClickyConfigSchema = z.strictObject({
   seat: z.boolean(),
   castShadow: z.boolean(),
   ambientOcclusion: z.boolean(),
+  // Slot-layer wave C (#63, #65, #66). false = nothing emitted (D3).
+  attentionPulse: z.boolean(),
+  backlightBleed: z.boolean(),
+  groupRing: z.boolean(),
   // Reflection (#59): -webkit-box-reflect on .btn-housing; false = off (D3).
   reflection: z.boolean(),
   // v2 element tree, wave B (epic #56). Off = no face-top / legend paint (D3).
