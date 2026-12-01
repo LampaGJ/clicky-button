@@ -218,6 +218,12 @@ export const ClickyConfigSchema = z.strictObject({
   squashOnImpact: z.boolean(),
   legendRelief: z.enum(['none', 'engraved', 'embossed']),
   legendBacklit: z.boolean(),
+  // Legend wave (#84, #85, #86, #87) and #75 corner lighting. Off = D3.
+  subLabel: z.string(),
+  legendPlacement: z.enum(['inline', 'corner']),
+  legendMasked: z.boolean(),
+  labelOverflow: z.enum(['none', 'clip', 'fade', 'scale']),
+  cornerLighting: z.boolean(),
   // Rocker light switch (#44): shading-only tilt in toggle/radio; false = off (D3).
   lightSwitch: z.boolean(),
   // #71 skirt, #43 keycap archetype. false / 'flat' = off (D3).

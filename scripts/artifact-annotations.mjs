@@ -196,7 +196,11 @@ export const ELEMENT_ANNOTATIONS = {
       'the keycap top surface, background-color inherited from the face, ' +
       'and shades the exposed `.btn-face` band as four sloped sides; ' +
       '`capStyle` \'keycap\' (#43, default \'flat\') turns on the skirt ' +
-      'and `dishedTop` and floors `dish` at 35 and `wallHRatio` at 24.',
+      'and `dishedTop` and floors `dish` at 35 and `wallHRatio` at 24. ' +
+      '`cornerLighting` (#75, boolean, default false, D3) adds four ' +
+      'radial corner overlays sized from `--radius-tl/tr/br/bl` (falling ' +
+      'back to `--radius`): top-left lit, bottom-right shaded; inset and ' +
+      'radius unchanged.',
   },
   'btn-face-top::before': {
     selector: 'btn-face-top::before',
@@ -323,7 +327,28 @@ export const ELEMENT_ANNOTATIONS = {
       'counter-skews the label). Config keys `legendRelief` (#80, ' +
       '\'engraved\'/\'embossed\' dual text-shadow) and `legendBacklit` ' +
       '(#83, currentColor glow) add one inherited `text-shadow` list; ' +
-      'both default off (D3).',
+      'both default off (D3). Legend wave keys, each default off (D3): ' +
+      '`legendPlacement` (#85, \'inline\'|\'corner\': label pinned ' +
+      'top-left, icon centred), `legendMasked` (#86, face specular ' +
+      'clipped into the text via background-clip: text, @supports-gated), ' +
+      '`labelOverflow` (#87, \'none\'|\'clip\'|\'fade\'|\'scale\'; ' +
+      'scale sets `--label-chars` on `.btn-label` and makes the face an ' +
+      'inline-size container).',
+  },
+  'btn-sublabel': {
+    selector: 'btn-sublabel',
+    producedBy: 'buildFaceInner + buildLegendLayoutCss (lib/clicky-button.js)',
+    displayName: 'Button Sub-label (Issue #84)',
+    strategicPurpose:
+      'A caption line under the main legend (a shortcut hint such as ' +
+      '⌘K or \'shift\') with its own scale and spacing, which the single ' +
+      'icon + label flex row could not express.',
+    tacticalObjective:
+      'Emitted inside `.btn-legend`, after `.btn-label`, only when config ' +
+      'key `subLabel` (string, default \'\', D3) is non-empty; text is ' +
+      'HTML-escaped. The legend becomes a wrapping flex box and the ' +
+      'sub-label takes a full row at 0.62em. Under `legendPlacement` ' +
+      '\'corner\' it pins bottom-left.',
   },
   'btn-slot': {
     selector: 'btn-slot',
