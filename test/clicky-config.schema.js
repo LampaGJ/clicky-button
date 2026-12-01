@@ -224,6 +224,12 @@ export const ClickyConfigSchema = z.strictObject({
   legendMasked: z.boolean(),
   labelOverflow: z.enum(['none', 'clip', 'fade', 'scale']),
   cornerLighting: z.boolean(),
+  // #1 label depth, #2 icon depth, #3 state effects. 'flat' / false = off (D3).
+  labelDepth: z.enum(['flat', 'engraved', 'raised']),
+  iconDepth: z.enum(['flat', 'engraved', 'raised']),
+  toggleGlow: z.boolean(),
+  hoverFlash: z.boolean(),
+  faceSweep: z.boolean(),
   // Rocker light switch (#44): shading-only tilt in toggle/radio; false = off (D3).
   lightSwitch: z.boolean(),
   // #71 skirt, #43 keycap archetype. false / 'flat' = off (D3).

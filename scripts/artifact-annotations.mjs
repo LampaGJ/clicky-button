@@ -200,7 +200,11 @@ export const ELEMENT_ANNOTATIONS = {
       '`cornerLighting` (#75, boolean, default false, D3) adds four ' +
       'radial corner overlays sized from `--radius-tl/tr/br/bl` (falling ' +
       'back to `--radius`): top-left lit, bottom-right shaded; inset and ' +
-      'radius unchanged.',
+      'radius unchanged. State effects (#3), each boolean, default false ' +
+      '(D3): `toggleGlow` adds an inset box-shadow glow while a toggle is ' +
+      'checked; `hoverFlash` runs `clicky-hover-flash` on pointer hover; ' +
+      '`faceSweep` adds a `.btn-face-sweep` child. Animations only under ' +
+      '(hover: hover) and prefers-reduced-motion: no-preference.',
   },
   'btn-face-top::before': {
     selector: 'btn-face-top::before',
@@ -333,7 +337,26 @@ export const ELEMENT_ANNOTATIONS = {
       'clipped into the text via background-clip: text, @supports-gated), ' +
       '`labelOverflow` (#87, \'none\'|\'clip\'|\'fade\'|\'scale\'; ' +
       'scale sets `--label-chars` on `.btn-label` and makes the face an ' +
-      'inline-size container).',
+      'inline-size container).' +
+      ' `labelDepth` (#1, \'flat\'|\'engraved\'|\'raised\', default ' +
+      '\'flat\', D3) sets a dual text-shadow on `.btn-label` only; ' +
+      '`iconDepth` (#2, same enum, independent) sets two chained ' +
+      '`filter: drop-shadow()` on `.btn-icon` only.',
+  },
+  'btn-face-sweep': {
+    selector: 'btn-face-sweep',
+    producedBy: 'buildFaceInner + buildStateEffectsCss (lib/clicky-button.js)',
+    displayName: 'Face Shine Sweep (Issue #3)',
+    strategicPurpose:
+      'A specular shine that crosses the cap on hover so the button feels ' +
+      'alive, kept on the face-top layer so the face box-shadow stack and ' +
+      'press-darken are untouched.',
+    tacticalObjective:
+      'Emitted inside `.btn-face-top` only when config key `faceSweep` ' +
+      '(boolean, default false, D3) is true. Absolute, inset 0, radius ' +
+      'inherited, overflow hidden (clipped to the cap); its ::before ' +
+      'gradient runs `clicky-face-sweep` on pointer hover, only under ' +
+      'prefers-reduced-motion: no-preference.',
   },
   'btn-sublabel': {
     selector: 'btn-sublabel',
@@ -940,6 +963,26 @@ export const CSS_VAR_GROUPS = {
 // ── Keyframe groups ────────────────────────────────────────────────────
 // id → { names: [...], producedBy, displayName, strategicPurpose, tacticalObjective }
 export const KEYFRAME_GROUPS = {
+  'hover-flash': {
+    names: ['clicky-hover-flash'],
+    producedBy: 'buildStateEffectsCss (lib/clicky-button.js)',
+    displayName: 'Hover Flash (Issue #3)',
+    strategicPurpose:
+      'Drives the `hoverFlash` brief brightening of `.btn-face-top`.',
+    tacticalObjective:
+      'Background-color white 0 to 0.22 to 0 over 0.35s, once; bound only ' +
+      'inside `@media (hover: hover) and (prefers-reduced-motion: no-preference)`.',
+  },
+  'face-sweep': {
+    names: ['clicky-face-sweep'],
+    producedBy: 'buildStateEffectsCss (lib/clicky-button.js)',
+    displayName: 'Face Shine Sweep (Issue #3)',
+    strategicPurpose:
+      'Drives the `faceSweep` shine across `.btn-face-sweep::before`.',
+    tacticalObjective:
+      'translateX -120% to 220% over 0.7s, once; bound only inside ' +
+      '`@media (hover: hover) and (prefers-reduced-motion: no-preference)`.',
+  },
   'attention-pulse': {
     names: ['clicky-attention-pulse'],
     producedBy: 'buildGridCss (lib/clicky-button.js)',
