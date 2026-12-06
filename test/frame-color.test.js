@@ -61,3 +61,43 @@ describe('#47 frame color default derives from the face', () => {
     expect(internals.deriveFrameColorFamily('#1c1c1c')).toHaveProperty('frameColorHi');
   });
 });
+
+// surroundColor — the frame ring (surround) gets its own colour, independent of
+// the face. '' (default) keeps the face-derived family; any colour derives the
+// family from it via the same deriveFrameColorFamily method.
+describe('surroundColor sets the frame family independently of the face', () => {
+  const YELLOW = '#f0d000';
+  const rgb = (hex) => { const n = parseInt(hex.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+
+  it('a yellow surround derives a yellow-family ring while the face stays grey', () => {
+    const cfg = { faceColor: '#1c1c1c', surroundColor: YELLOW };
+    expect(buildClickyVars(cfg)['--face-color']).toBe('#1c1c1c');
+    const [hi, mid, lo] = frameOf(cfg);
+    const fam = internals.deriveFrameColorFamily(YELLOW);
+    expect([hi, mid, lo]).toEqual([fam.frameColorHi, fam.frameColor, fam.frameColorLo]);
+    expect([hi, mid, lo]).not.toEqual(frameOf({ faceColor: '#1c1c1c' }));
+    for (const c of [hi, mid, lo]) {
+      const [r, g, b] = rgb(c);
+      expect(r).toBeGreaterThan(b); // yellow hue: red and green dominate blue
+      expect(g).toBeGreaterThan(b);
+    }
+  });
+
+  it("surroundColor '' keeps the face-derived frame family", () => {
+    expect(frameOf({ faceColor: '#1c1c1c', surroundColor: '' })).toEqual(frameOf({ faceColor: '#1c1c1c' }));
+  });
+
+  it("surroundColor '' is byte-identical CSS to the default output", () => {
+    expect(buildClickyCss({ surroundColor: '' })).toBe(buildClickyCss({}));
+    expect(buildClickyCss({ faceColor: '#1c1c1c', surroundColor: '' })).toBe(buildClickyCss({ faceColor: '#1c1c1c' }));
+  });
+
+  it('a silver-like surround keeps the silver family', () => {
+    expect(frameOf({ faceColor: '#1c1c1c', surroundColor: '#b8bcc0' })).toEqual(silver);
+  });
+
+  it('explicit frame colour keys still win over the surround', () => {
+    const [, mid] = frameOf({ faceColor: '#1c1c1c', surroundColor: YELLOW, frameColor: '#123456' });
+    expect(mid).toBe('#123456');
+  });
+});

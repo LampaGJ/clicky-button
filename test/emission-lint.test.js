@@ -32,6 +32,7 @@ const AXES = {
   attentionPulse: [true],
   backlightBleed: [true],
   groupRing: [true],
+  surroundColor: ['#f0d000'],
   reflection: [true],
   dishedTop: [true],
   faceTone: ['two-tone', 'inset-panel'],

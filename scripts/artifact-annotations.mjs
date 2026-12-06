@@ -868,7 +868,8 @@ export const CSS_VAR_GROUPS = {
       'is a separate var group below.',
     tacticalObjective:
       '`--frame-width` (frameWidthRatio % of containerWidth, #97; clamped to the smaller of 25% of containerWidth ' +
-      '/ 40% of containerHeight), the 3-stop gradient colors, and the ' +
+      '/ 40% of containerHeight), the 3-stop gradient colors (derived from ' +
+      'surroundColor when set, else from the face; explicit frameColor* keys win), and the ' +
       'bevel alpha/width feeding the four straight-edge box-shadow ' +
       'insets.',
   },

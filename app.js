@@ -144,13 +144,17 @@ function updateUnitReadouts() {
 // the library derives from the current face. Never writes `state`, so an
 // unset frame key stays unset and keeps following the face.
 function syncFrameColorInputs() {
-  const v = buildClickyVars({ faceColor: state.faceColor });
+  const v = buildClickyVars({ faceColor: state.faceColor, surroundColor: state.surroundColor });
   const derived = { frameColorHi: v['--frame-color-hi'], frameColor: v['--frame-color'], frameColorLo: v['--frame-color-lo'] };
   for (const [id, key] of [['btn-frame-color-hi', 'frameColorHi'], ['btn-frame-color', 'frameColor'], ['btn-frame-color-lo', 'frameColorLo']]) {
     const el = $(id);
     const val = state[key] ?? derived[key];
     if (el && /^#[0-9a-f]{6}$/i.test(val)) el.value = val;
   }
+  // Surround swatch: '' (follow the face) shows the face colour the ring derives from.
+  const surroundEl = $('btn-surround-color');
+  const surroundVal = state.surroundColor || state.faceColor;
+  if (surroundEl && /^#[0-9a-f]{6}$/i.test(surroundVal)) surroundEl.value = surroundVal;
 }
 
 function updatePreview() {
@@ -638,6 +642,11 @@ function initControls() {
   wireColor('btn-frame-color-hi', 'frameColorHi');
   wireColor('btn-frame-color',    'frameColor');
   wireColor('btn-frame-color-lo', 'frameColorLo');
+  // Surround (frame ring) colour: picking one sets surroundColor; "Follow face"
+  // clears it to '' so the ring derives from the face again. Not in controlRegistry:
+  // '' cannot be written to a colour input, and syncFrameColorInputs shows it.
+  $('btn-surround-color')?.addEventListener('input', e => { state.surroundColor = e.target.value; updatePreview(); });
+  $('btn-surround-follow')?.addEventListener('click', () => { state.surroundColor = ''; updatePreview(); });
   wireRangeNum('btn-frame-bevel-alpha', 'btn-frame-bevel-alpha-num', 'frameBevelAlpha');
   wireRangeNum('btn-frame-bevel-width', 'btn-frame-bevel-width-num', 'frameBevelWidth');
   // Conic-gradient corner bevel (issue #18) — replaces the straight-edge
@@ -1149,6 +1158,8 @@ function applyStyleConfig(config, { replace = false } = {}) {
   }
   if (replace) {
     for (const k of FRAME_COLOR_KEYS) if (!(k in incoming)) delete state[k];
+    // A complete look without a surround returns the ring to "follow the face".
+    if (!('surroundColor' in incoming)) state.surroundColor = '';
   }
   syncAllControls();
   updatePreview();

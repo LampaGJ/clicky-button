@@ -110,6 +110,8 @@ export const ClickyConfigSchema = z.strictObject({
   frameColorHi: hex,
   frameColor: hex,
   frameColorLo: hex,
+  // Surround colour (frame ring): '' derives the frame from the face; any CSS colour derives it from that.
+  surroundColor: z.string(),
   frameBevelAlpha: pct0to100,
   frameBevelWidth: z.number().min(0),
   // Conic-gradient corner bevel (issue #18) — false (default) keeps the
