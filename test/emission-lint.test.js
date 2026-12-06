@@ -18,7 +18,7 @@ import { buildClickyCss, defaultClickyConfig } from '../lib/clicky-button.js';
 // Axis name → the non-default values worth emitting (config key = axis name).
 const AXES = {
   frameEnabled: [false],
-  frameBevelConic: [false],
+  frameBevelConic: [true],
   mode: ['toggle', 'radio'],
   housingLayout: ['segmented'],
   focusStyle: ['glow', 'outline', 'none'],

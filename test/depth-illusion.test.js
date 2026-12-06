@@ -203,21 +203,22 @@ describe('independent specular & rim light (issues #73/#74)', () => {
 // discipline for landing each feature verifiably — not the shipping default.
 // This guards against a silent flip-back to the broken behaviour.
 describe('correctness fixes default ON', () => {
-  it('the conic corner bevel, unclipped focus ring, and independent specular/rim are on by default', () => {
-    expect(defaultClickyConfig.frameBevelConic, 'conic bevel (fixes the corner collision #18/#90)').toBe(true);
+  it('the unclipped focus ring and independent specular/rim are on by default; the conic bevel is opt-in (straight-edge default)', () => {
+    expect(defaultClickyConfig.frameBevelConic, 'conic bevel is opt-in; the default is straight-edge (2026-12-05 walk-back)').toBe(false);
     expect(defaultClickyConfig.focusUnclipped, 'unclipped focus ring (fixes WCAG 2.4.7 #58)').toBe(true);
     expect(defaultClickyConfig.specularIndependent, 'specular must not dim on press #73').toBe(true);
     expect(defaultClickyConfig.rimIndependent, 'rim must not dim on press #74').toBe(true);
   });
 
-  it('the default button emits the conic ring and the independent rim', () => {
+  it('the default button emits the independent rim; the conic ring is emitted only with frameBevelConic: true', () => {
     const css = buildClickyCss();
-    expect(css).toContain('.btn-housing::after');           // conic ring on
-    expect(css).toContain('conic-gradient(');
     // Rim is on by default (topHighlight), so rimIndependent takes effect:
     // the highlight lives on its own --rim-shadow, not baked into the shared
     // press-co-animated face-shadow stack.
     expect(css).toContain('--rim-shadow');
+    const conic = buildClickyCss({ frameBevelConic: true });
+    expect(conic).toContain('.btn-housing::after');         // conic ring on (opt-in)
+    expect(conic).toContain('conic-gradient(');
   });
 
   it('independent specular is on but inert until specularAlpha > 0 (no hotspot to relocate)', () => {

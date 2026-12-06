@@ -76,10 +76,6 @@
   --frame-bevel-alpha: 0.500;
   --frame-bevel-alpha-shadow: 0.350;
   --frame-bevel-width: 1px;
-  --frame-bevel-conic-tr-start: 56.14deg;
-  --frame-bevel-conic-tr-end: 77.53deg;
-  --frame-bevel-conic-bl-start: 236.14deg;
-  --frame-bevel-conic-bl-end: 257.53deg;
   --duration: 160ms;
   --press-duration: 80ms;
   --shadow-flush-frac: 1.000;
@@ -105,10 +101,6 @@
       --toggle-height: calc(var(--press-translate) * 0.5);
       --radius: min(calc(var(--container-width) * 0.08), calc(var(--container-width) / 2), calc((var(--container-height) - var(--wall-h)) / 2), calc(var(--container-height) / 2));
       --radius-bot: min(calc(var(--radius) + var(--frame-width) + 0px), calc(var(--housing-width) / 2), calc(var(--housing-height) / 2));
-      --frame-bevel-conic-tr-start: atan2(calc(calc(var(--housing-width) / 2) - var(--radius-bot)), calc(var(--housing-height) / 2));
-      --frame-bevel-conic-tr-end: atan2(calc(var(--housing-width) / 2), calc(calc(var(--housing-height) / 2) - var(--radius-bot)));
-      --frame-bevel-conic-bl-start: calc(var(--frame-bevel-conic-tr-start) + 180deg);
-      --frame-bevel-conic-bl-end: calc(var(--frame-bevel-conic-tr-end) + 180deg);
       --housing-shadow: 0 calc(var(--wall-h) * 1.5000) calc(var(--wall-h) * 3.0000) 0 rgba(0, 0, 0, 0.250);
       --housing-shadow-pressed: 0 calc(var(--wall-h) * 0.7500) calc(var(--wall-h) * 1.5000) 0 rgba(0, 0, 0, 0.125);
       --font-size: min(calc(var(--container-width) * 0.08), calc(var(--container-height) * 0.22));
@@ -165,36 +157,21 @@
     var(--frame-color-lo) 100%
   );
   box-shadow:
-    
+    inset 0 var(--frame-bevel-width) 0 0 rgba(255, 255, 255, var(--frame-bevel-alpha)),
+    inset 0 calc(-1 * var(--frame-bevel-width)) 0 0 rgba(0, 0, 0, var(--frame-bevel-alpha-shadow)),
+    inset var(--frame-bevel-width) 0 0 0 rgba(255, 255, 255, var(--frame-bevel-alpha)),
+    inset calc(-1 * var(--frame-bevel-width)) 0 0 0 rgba(0, 0, 0, var(--frame-bevel-alpha-shadow)),
     var(--housing-shadow);
   transition: box-shadow var(--duration) var(--shadow-ease-release);
-}
-
-:root .btn-housing::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-bot);
-  padding: var(--frame-bevel-width);
-  background: conic-gradient(
-    from 0deg,
-    rgba(255, 255, 255, var(--frame-bevel-alpha)) 0deg,
-    rgba(255, 255, 255, var(--frame-bevel-alpha)) var(--frame-bevel-conic-tr-start),
-    rgba(0, 0, 0, var(--frame-bevel-alpha-shadow)) var(--frame-bevel-conic-tr-end),
-    rgba(0, 0, 0, var(--frame-bevel-alpha-shadow)) var(--frame-bevel-conic-bl-start),
-    rgba(255, 255, 255, var(--frame-bevel-alpha)) var(--frame-bevel-conic-bl-end),
-    rgba(255, 255, 255, var(--frame-bevel-alpha)) 360deg
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
 }
 
 :root .btn-housing:has(.clicky-btn:active),
 :root .btn-housing:has(.clicky-toggle input:checked) {
   box-shadow:
-    
+    inset 0 var(--frame-bevel-width) 0 0 rgba(255, 255, 255, var(--frame-bevel-alpha)),
+    inset 0 calc(-1 * var(--frame-bevel-width)) 0 0 rgba(0, 0, 0, var(--frame-bevel-alpha-shadow)),
+    inset var(--frame-bevel-width) 0 0 0 rgba(255, 255, 255, var(--frame-bevel-alpha)),
+    inset calc(-1 * var(--frame-bevel-width)) 0 0 0 rgba(0, 0, 0, var(--frame-bevel-alpha-shadow)),
     var(--housing-shadow-pressed);
   transition: box-shadow var(--press-duration) var(--shadow-ease-press);
 }
