@@ -22,7 +22,7 @@ The exported CSS is self-contained and **responsive out of the box** (v2): the b
 
 ## Responsive by default (v2)
 
-Every generated button is wrapped in a `.btn-scale` element that is a `container-type: size` boundary. All of the button's geometry — housing, frame, corner radii, wall depth, the frame bevel, and the shadows — is expressed relative to that boundary with CSS container-query units, so **one button fills any container at any size and aspect ratio, live, without regeneration.** The frame band stays proportionally balanced (it scales off the shorter axis), the concentric chrome ring holds, the bevel tracks the corner via `atan2()`, the shadows scale, and the press reveals the recess correctly at every ratio.
+Every generated button is wrapped in a `.btn-scale` element that is a `container-type: size` boundary. All of the button's geometry — housing, frame, corner radii, wall depth, the frame bevel, and the shadows — is expressed relative to that boundary with CSS container-query units, so **one button fills any container at any size and aspect ratio, live, without regeneration.** The frame band stays proportionally balanced (it scales off the shorter axis), the concentric chrome ring holds, the optional conic frame bevel (`frameBevelConic`, off by default) tracks the corner via `atan2()` when enabled, the shadows scale, and the press reveals the recess correctly at every ratio.
 
 Want the formulas behind this — the variable chain, the housing math, the keycap ring? See [How it's built — geometry & responsive sizing](#how-its-built--geometry--responsive-sizing).
 
@@ -36,7 +36,9 @@ By default `.btn-scale` renders at its authored footprint. To make it fill a fle
 
 **Try it:** the [gallery](gallery.html) has an interactive flexbox playground — pick `flex-direction`/`justify-content`/`align-items`/`wrap`/`gap`, drag the stage to any size, and watch the buttons re-flow.
 
-> **Migrating from a pre-v2 (0.x) export — breaking change.** v2 adds the `.btn-scale` wrapper, so the emitted markup gains one level: `.btn-grid > .btn-scale > .btn-housing > .btn-cell > …` (was `.btn-grid > .btn-housing > …`). Re-export your buttons, or update any consumer CSS/JS keyed to the old DOM depth. The container query moved off `.btn-cell` (no longer a container) onto `.btn-scale`; if you referenced that, move it up one level. Everything else (config API, `--clicky-*` theming contract, class names) is unchanged.
+> **Migrating from a pre-v2 (0.x) export — breaking change.** v2 adds the `.btn-scale` wrapper, so the emitted markup gains one level: `.btn-grid > .btn-scale > .btn-housing > .btn-cell > …` (was `.btn-grid > .btn-housing > …`). Re-export your buttons, or update any consumer CSS/JS keyed to the old DOM depth. The container query moved off `.btn-cell` (no longer a container) onto `.btn-scale`; if you referenced that, move it up one level. Everything else (`--clicky-*` theming contract, class names) is unchanged.
+
+> **Unreleased config renames (#97), breaking.** Three px keys are replaced by relative ones: `frameWidth` → `frameWidthRatio`, `iconInset` → `iconInsetRatio`, `iconGap` → `iconGapEm`. The library rejects the old keys with a message that names the replacement. To convert a saved config, run `migrateLegacyClickyConfig(config)`. See [CHANGELOG.md](CHANGELOG.md) for the defaults.
 
 ---
 
@@ -102,7 +104,7 @@ The chrome ring is measured around the **channel** (the slot), not the resting c
 
 1. **`cellTop = max(0, fw − wallH)`** — a proud cap (`wallH ≥ fw`) sits **flush at the top**, fully obscuring the top chrome band. The cap *is* the top edge.
 2. The cell is pinned by **top + bottom** (`top: cellTop; bottom: --frame-width`), never a fixed height, so the bottom and side rings are always exactly `--frame-width` regardless of how proud the cap is.
-3. The **housing's top corners shrink to hug the cap**: `border-radius` top = `max(0, --radius-bot − min(fw, wallH))`, bottom = `--radius-bot`. A proud cap's rounded corner then has no *larger* housing corner peeking past it — no gap, no pinch. A flat cap (`wallH 0`) subtracts 0 → uniform `--radius-bot` ring, unchanged.
+3. The **housing's corners are concentric with the cap**: all four `border-radius` values are `--radius-bot` (`lib/clicky-button.js`, `housingRadiusTop`, about line 3188). The chrome ring is therefore one radius, `R + fw`, at every corner. An earlier version shrank the top corners to avoid a pinch; that version was replaced because it left a visible step at the top edge.
 
 ### The press (pure CSS, no JS)
 
@@ -115,7 +117,7 @@ Because the cavity is static and only the opaque cap moves over it, there's no c
 
 ### Bevel & shadows
 
-The frame bevel is a conic gradient whose corner stop-angles track the live aspect ratio via `atan2()`, so the highlight/shadow stay on the true corners at any size. The ambient/contact drop-shadows and the travelling glow all scale off the live `--wall-h`, so depth reads consistently as the button resizes.
+The frame bevel is **off by default** (`frameBevelConic: false`), so the frame uses straight-edge bevel lighting. Set `frameBevelConic: true` to get a conic gradient whose corner stop-angles track the live aspect ratio via `atan2()`, keeping the highlight and shadow on the true corners at any size. The ambient/contact drop-shadows and the travelling glow all scale off the live `--wall-h`, so depth reads consistently as the button resizes.
 
 > **Verifying geometry:** every formula above is checked against the *rendered* values in real WebKit (`getBoundingClientRect` / computed styles / resolved custom properties), not just JS math — the container-query resolution can diverge from config-space arithmetic, so DOM readback is the source of truth.
 
@@ -180,7 +182,7 @@ document.head.appendChild(style);
 document.querySelector('#play').outerHTML = buildClickyHtml({ label: 'PLAY' });
 ```
 
-Public API: `buildClickyCss(config?, opts?)`, `buildClickyHtml({ label, tag, attrs, config? })`, `buildClickyGroupHtml(config?, opts?)` (a shared housing across multiple `.btn-cell` children — required, not `buildClickyHtml`, whenever `housingLayout` is `'segmented'`), `buildClickyVars(config?)` (the raw CSS custom-property map), and `defaultClickyConfig` (every option with its default). Full config reference: the `@typedef {object} ClickyConfig` block at the top of [`lib/clicky-button.js`](lib/clicky-button.js) — the live, authoritative contract (the earlier design spec is archived at [`claudedocs/past/clicky-button-importable-module-spec.md`](claudedocs/past/clicky-button-importable-module-spec.md)).
+Public API (the export list at the bottom of `lib/clicky-button.js`): `buildClickyCss(config?, opts?)`, `buildClickyHtml({ label, tag, attrs, extraClass, config? })`, `buildClickyGroupHtml(config?, opts?)` (a shared housing across multiple `.btn-cell` children — required, not `buildClickyHtml`, whenever `housingLayout` is `'segmented'`), `buildClickyVars(config?)` (the raw CSS custom-property map), `defaultClickyConfig` (every option with its default), `migrateLegacyClickyConfig(config)` (converts pre-#97 px keys), `EASING_PRESETS`, `SHADOW_EASING_PRESS`, `SHADOW_EASING_RELEASE`, `hexToRgba(color, alpha)`, and `escapeHtml(text)`. `internals` also exports the builder helpers; it is not a stable API. Full config reference: the `@typedef {object} ClickyConfig` block at the top of [`lib/clicky-button.js`](lib/clicky-button.js) — the live, authoritative contract (the earlier design spec is archived at [`claudedocs/past/clicky-button-importable-module-spec.md`](claudedocs/past/clicky-button-importable-module-spec.md)).
 
 ### Use as a package
 
@@ -218,6 +220,46 @@ python3 -m http.server 8000      # or: npx serve
 # open http://localhost:8000
 ```
 
+To try it on a phone or tablet on the same Wi-Fi, bind to all interfaces and open your Mac's LAN address:
+
+```bash
+python3 -m http.server 8000 --bind 0.0.0.0
+ipconfig getifaddr en0           # then open http://<that-address>:8000 on the device
+```
+
+---
+
+## Develop and test
+
+Requires Node `^20 || ^22 || >=24` (see `engines` in `package.json`).
+
+```bash
+npm install                      # dev-only: vitest, zod (test schema), typescript, dompurify. The library has no runtime dependencies.
+npm test                         # vitest run: geometry, validation, snapshots, a11y, emission lint
+npm run audit:artifact-registry  # must print 100% coverage
+npm run gen:artifact-registry    # regenerate reports/artifact-registry.json after adding a CSS var, element or keyframe
+```
+
+**Snapshots.** Output CSS and HTML are snapshot-tested under `test/__snapshots__/`. An intentional change to emitted markup or CSS fails those tests; regenerate with `npx vitest run -u`, then review the snapshot diff in git before committing.
+
+**Adding a config key.** Add the key to the `@typedef {object} ClickyConfig` block and to `defaultClickyConfig` in `lib/clicky-button.js`, and mirror its ranges and enums in `test/clicky-config.schema.js`. `test/typedef.test.js` checks that the typedef and the defaults match, and `test/validation.test.js` checks that the test schema has the same keys as the defaults, so a missing entry fails the suite.
+
+**Adding a new CSS variable, element or keyframe.** Add an annotation in `scripts/artifact-annotations.mjs`, then run `npm run gen:artifact-registry`. The registry gate in `npm test` fails until the annotation exists.
+
+**Checking the result in a real browser.** `npm test` runs in Node and does not render. To check geometry or press behaviour, open the page in Safari or the iOS Simulator and read computed styles rather than trusting a screenshot.
+
+### Errors you will see when calling the library
+
+| Message (starts with) | Cause | Fix |
+|---|---|---|
+| `Invalid clicky config: unknown key "…"` | A key that is not in `defaultClickyConfig`, often a typo | Check the spelling against the typedef in `lib/clicky-button.js` |
+| `Invalid clicky config: "frameWidth" was removed in #97 (px)` | A pre-v2 px key | Use the `…Ratio` or `…Em` key, or run `migrateLegacyClickyConfig(config)` |
+| `buildClickyHtml: label is empty` | An empty label with no `aria-label` | Pass `attrs: { 'aria-label': '…' }` for icon-only buttons |
+| `buildClickyHtml: housingLayout "segmented" requires the group builder` | A segmented housing passed to the single-button builder | Call `buildClickyGroupHtml` instead |
+| `buildClickyGroupHtml: mode "radio" requires opts.name` | A radio group with no shared name | Pass `opts.name` and `opts.values` |
+
+**Values are not range-checked by the library.** Unknown keys and removed px keys are rejected, but a bad value such as `mode: 'hold'`, a malformed colour, or a negative width is accepted and emits odd CSS. Validate values yourself, or use the strict schema in `test/clicky-config.schema.js` as a reference.
+
 ---
 
 ## Project layout
@@ -228,6 +270,9 @@ python3 -m http.server 8000      # or: npx serve
 | `app.js` | Wires the controls to state, live preview, save/export |
 | `styles.css` | Styling for the generator app itself |
 | `lib/clicky-button.js` | The importable, dependency-free button engine |
+| `lib/clicky-button-enhancer.js` | Optional progressive-enhancement press bounce (`clicky-button/enhancer`) |
+| `test/` | Vitest suite: geometry, validation, snapshots, a11y, emission lint, registry gate |
+| `scripts/` | `gen-artifact-registry.mjs` and the annotations it reads (see [Develop and test](#develop-and-test)) |
 | `presets.js` | Shared catalog — material styles + the 30 gallery tiles — imported by both `app.js` and `gallery.html` so the generator's Gallery-preset dropdown and the gallery showcase never drift |
 | `gallery.html` | Interactive **flexbox playground** (drop the responsive button into a resizable flex container) + a **showcase gallery** of variation tiles, all generated live from `lib/clicky-button.js` |
 | `CHANGELOG.md` | Release notes (see it for the v2 responsive-engine breaking change) |
