@@ -452,3 +452,46 @@ describe('tri-state radio validation (issue #37)', () => {
     expect(buildClickyCss({ mode: 'toggle' })).toContain('input[type="checkbox"]');
   });
 });
+
+describe('range and type checks (issue #102)', () => {
+  it('rejects mode "hold", naming mode and its allowed values', () => {
+    expect(() => buildClickyCss({ mode: 'hold' })).toThrowError(/^Invalid clicky config:.*"mode" must be one of click, toggle, radio/);
+  });
+
+  it('accepts each allowed mode', () => {
+    for (const mode of ['click', 'toggle', 'radio']) {
+      const cfg = mode === 'radio' ? { mode, housingLayout: 'segmented', groupLabel: 'g', btnLabels: 'a,b,c', btnCount: 3, gridWrap: 'nowrap' } : { mode };
+      expect(() => buildClickyCss(cfg)).not.toThrow();
+    }
+  });
+
+  it('rejects a negative containerWidth, naming it', () => {
+    expect(() => buildClickyCss({ containerWidth: -1 })).toThrowError(/"containerWidth" must be an integer of at least 1/);
+  });
+
+  it('rejects a non-integer containerHeight and a zero btnCount', () => {
+    expect(() => buildClickyCss({ containerHeight: 1.5 })).toThrowError(/"containerHeight"/);
+    expect(() => buildClickyCss({ btnCount: 0 })).toThrowError(/"btnCount"/);
+  });
+
+  it.each(['red', 'transparent', 'currentColor', '#abc', '#AABBCC', 'aabbcc', 'rgb(200, 192, 180)', 'oklch(0.7 0.1 120)', 'var(--x)', '  red  '])(
+    'accepts the colour %j',
+    (value) => {
+      expect(() => buildClickyCss({ faceColor: value })).not.toThrow();
+    },
+  );
+
+  it.each(['not-a-colour', '', 'rgb', 'notacolour(1,2,3)'])('rejects the colour %j, naming faceColor', (value) => {
+    expect(() => buildClickyCss({ faceColor: value })).toThrowError(/"faceColor" must be a CSS colour/);
+  });
+
+  it('applies the colour check to every colour key, not only faceColor', () => {
+    expect(() => buildClickyCss({ iconColor: 'nope' })).toThrowError(/"iconColor"/);
+    expect(() => buildClickyCss({ frameColor: 'nope' })).toThrowError(/"frameColor"/);
+  });
+
+  it('colour keys the schema marks hex accept the same hex value the schema accepts', () => {
+    expect(() => ClickyConfigSchema.shape.faceColor.parse('#123456')).not.toThrow();
+    expect(() => buildClickyCss({ faceColor: '#123456' })).not.toThrow();
+  });
+});
