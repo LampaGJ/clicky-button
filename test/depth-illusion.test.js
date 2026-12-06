@@ -69,8 +69,10 @@ describe('conic-gradient corner bevel (issue #18)', () => {
     expect(css).not.toContain('.btn-housing::after');
     expect(css).not.toContain('--frame-bevel-conic');
     expect(css).not.toContain('conic-gradient');
-    // The straight-edge inset bevel is still there, unchanged.
-    expect(css).toContain('inset 0 var(--frame-bevel-width) 0 0 rgba(255, 255, 255, var(--frame-bevel-alpha))');
+    // Corner-arc fix (owner 2026-12-05): the straight-edge bevel is now a concentric
+    // ::before ring on --radius-bot; the translated inset lines are retired.
+    expect(css).not.toContain('inset 0 var(--frame-bevel-width) 0 0 rgba(255, 255, 255, var(--frame-bevel-alpha))');
+    expect(css).toContain(':root .btn-housing::before');
   });
 
   it('frameBevelConic: true replaces (not augments) the straight-edge insets with the ring', () => {

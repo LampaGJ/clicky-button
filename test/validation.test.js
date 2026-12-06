@@ -289,14 +289,13 @@ describe('parallelogram skew v2 (issue #40 — housing-level shear, two axes)', 
     expect(css).toMatch(/\.btn-cell\s*\{\s*position: absolute;\s*top: max\(0px, calc\(var\(--frame-width\) - var\(--wall-h\)\)\);\s*left: var\(--frame-width\);\s*right: var\(--frame-width\);/);
   });
 
-  it('the housing top corners hug the cap: radius-bot - min(fw, wallH), bottom stays radius-bot', () => {
-    // Proud cap (default wallH === fw) → top corners shrink to the cap radius so
-    // there is no gap/pinch; a flat cap (wallH 0) → subtract 0 → radius-bot (uniform).
+  it('the housing corners are concentric: all four take radius-bot (owner 2026-12-05, C is the target)', () => {
+    // The shrink by min(fw, wallH) on the top corners is retired: it left the housing
+    // corner tighter than the recess arc, which read as a pinch at the recess ends.
     const css = buildClickyCss();
-    expect(css).toMatch(/\.btn-housing\s*\{[^}]*border-radius: max\(0px, calc\(var\(--radius-bot\) - min\(var\(--frame-width\), var\(--wall-h\)\)\)\) max\(0px, calc\(var\(--radius-bot\) - min\(var\(--frame-width\), var\(--wall-h\)\)\)\) var\(--radius-bot\) var\(--radius-bot\);/s);
-    // Flat cap: min(fw, 0) = 0 → housing keeps uniform radius-bot (byte-identical shape).
+    expect(css).toMatch(/\.btn-housing\s*\{[^}]*border-radius: var\(--radius-bot\) var\(--radius-bot\) var\(--radius-bot\) var\(--radius-bot\);/s);
     const flat = buildClickyCss({ wallHRatio: 0 });
-    expect(flat).toMatch(/\.btn-housing\s*\{[^}]*border-radius: max\(0px, calc\(var\(--radius-bot\) - min\(var\(--frame-width\), var\(--wall-h\)\)\)\)/s);
+    expect(flat).toMatch(/\.btn-housing\s*\{[^}]*border-radius: var\(--radius-bot\) var\(--radius-bot\) var\(--radius-bot\) var\(--radius-bot\);/s);
   });
 
   it('hard-clamps skewXAngle to ±18deg and skewYAngle to ±8deg (tighter) even though the runtime validator is typeof-only', () => {

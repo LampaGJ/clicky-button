@@ -143,7 +143,7 @@
   width: var(--housing-width);
   max-width: 100%;
   height: var(--housing-height);
-  border-radius: max(0px, calc(var(--radius-bot) - min(var(--frame-width), var(--wall-h)))) max(0px, calc(var(--radius-bot) - min(var(--frame-width), var(--wall-h)))) var(--radius-bot) var(--radius-bot);
+  border-radius: var(--radius-bot) var(--radius-bot) var(--radius-bot) var(--radius-bot);
   overflow: hidden;
   background: linear-gradient(
     to bottom,
@@ -152,14 +152,30 @@
     var(--frame-color-lo) 100%
   );
   box-shadow:
-    inset 0 var(--frame-bevel-width) 0 0 rgba(255, 255, 255, var(--frame-bevel-alpha)),
-    inset 0 calc(-1 * var(--frame-bevel-width)) 0 0 rgba(0, 0, 0, var(--frame-bevel-alpha-shadow)),
-    inset var(--frame-bevel-width) 0 0 0 rgba(255, 255, 255, var(--frame-bevel-alpha)),
-    inset calc(-1 * var(--frame-bevel-width)) 0 0 0 rgba(0, 0, 0, var(--frame-bevel-alpha-shadow)),
+    
     var(--housing-shadow);
   transition: box-shadow var(--duration) var(--shadow-ease-release);
 }
 
+:root .btn-housing::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* Same corners as the housing itself (housingBorderRadius), so the ring's outer
+     curve IS the housing's outer curve. Using --radius-bot here left the ring 14px
+     wider than the shrunk top corner, which clipped into the visible arc. */
+  border-radius: var(--radius-bot) var(--radius-bot) var(--radius-bot) var(--radius-bot);
+  padding: var(--frame-bevel-width);
+  background: linear-gradient(to bottom,
+    rgba(255, 255, 255, var(--frame-bevel-alpha)) 0%,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(0, 0, 0, 0) 60%,
+    rgba(0, 0, 0, var(--frame-bevel-alpha-shadow)) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
 :root .btn-cell {
   position: absolute;
   top: max(0px, calc(var(--frame-width) - var(--wall-h)));
@@ -187,9 +203,12 @@
      Slight 1px inflation on the visible edges prevents sub-pixel anti-alias
      gaps where the dark wall corner meets the bright chrome surround. */
   top: var(--wall-h);
-  left: -1px;
-  right: -1px;
-  bottom: -1px;
+  /* Flush to the cell (no -1px inflation): the recess corner centre then coincides
+     with the housing corner centre, so the band along the arc is exactly fw.
+     The -1px seam guard made the band 1px narrower at each end (pinch). */
+  left: 0;
+  right: 0;
+  bottom: 0;
   /* Fully rounded, matching the cell/cap radius so the three are concentric.
      A square top ('0 0 R R') used to be needed to avoid a resting cusp when the
      cavity radius did NOT match the cell's; after the equal-ring/floor work the
