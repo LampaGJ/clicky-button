@@ -186,7 +186,9 @@ Public API (the export list at the bottom of `lib/clicky-button.js`): `buildClic
 
 ### Use as a package
 
-*(Future — once published. Currently `"private": true` in `package.json`; see [Project layout](#project-layout) to use the module directly from a clone instead.)*
+*(Not published yet. The package is publishable: `npm pack --dry-run` ships the library, both `.d.ts` files, the README, CHANGELOG and LICENSE. The owner decides when to run `npm publish`. Until then, use the clone path in [Project layout](#project-layout).)*
+
+TypeScript: the package ships `.d.ts` files for `.` and `./enhancer`. Config arguments take `Partial<ClickyConfig>`; `ClickyConfig` itself is the full contract, so every key is required on it.
 
 ```bash
 npm install clicky-button
