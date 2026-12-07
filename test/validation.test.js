@@ -495,3 +495,22 @@ describe('range and type checks (issue #102)', () => {
     expect(() => buildClickyCss({ faceColor: '#123456' })).not.toThrow();
   });
 });
+
+describe('W3C colour grammar for consumers (issue #102 follow-up)', () => {
+  it.each([
+    'light-dark(#fff, #000)',
+    'color(display-p3 1 0.5 0)',
+    'contrast-color(#333)',
+    'hwb(120 10% 20%)',
+    'hsl(120deg 50% 50% / 0.5)',
+    'color-mix(in oklab, red 50%, blue)',
+    'Canvas',
+    'ButtonFace',
+    'AccentColor',
+    'Highlight',
+    'rebeccapurple',
+    'CurrentColor',
+  ])('accepts the W3C colour %j', (value) => {
+    expect(() => buildClickyCss({ faceColor: value })).not.toThrow();
+  });
+});
