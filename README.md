@@ -205,6 +205,19 @@ import { enhanceClickyButtons } from 'clicky-button/enhancer';
 enhanceClickyButtons(document.querySelector('.btn-grid'));
 ```
 
+**Import paths.** Use the path that matches where the library comes from:
+
+- **Before publish (from a clone):** import the file by relative path. The `clicky-button/enhancer` subpath resolves only after the package is published.
+
+  ```js
+  import { enhanceClickyButtons } from './lib/clicky-button-enhancer.js';
+  enhanceClickyButtons(document.querySelector('.btn-grid'));   // root is required in a clone-path example
+  ```
+
+- **After publish (from npm):** `import { enhanceClickyButtons } from 'clicky-button/enhancer';`
+
+Pass an explicit root. `enhanceClickyButtons(root = document)` reads `document` at call time, so a no-argument call throws outside a browser (for example under Node). `test/enhancer-clone-import.test.js` runs the clone-path example against a stub root.
+
 **CSS-var theming contract:** `buildClickyCss` emits a scoped block of `--clicky-*` custom properties (scope selector via `opts.scope`, default `:root`) that `buildClickyHtml`/`buildClickyGroupHtml`'s markup reads at render time — regenerate the CSS block (not the HTML) to retheme already-rendered buttons, or scope multiple configs side-by-side by giving each its own `opts.scope` selector instead of `:root`.
 
 ---
