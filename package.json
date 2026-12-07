@@ -6,8 +6,14 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./lib/clicky-button.js",
-    "./enhancer": "./lib/clicky-button-enhancer.js"
+    ".": {
+      "types": "./lib/clicky-button.d.ts",
+      "default": "./lib/clicky-button.js"
+    },
+    "./enhancer": {
+      "types": "./lib/clicky-button-enhancer.d.ts",
+      "default": "./lib/clicky-button-enhancer.js"
+    }
   },
   "files": [
     "lib/",
@@ -40,6 +46,7 @@
   },
   "scripts": {
     "test": "vitest run",
+    "build:types": "tsc -p tsconfig.json",
     "gen:artifact-registry": "node scripts/gen-artifact-registry.mjs",
     "audit:artifact-registry": "node scripts/gen-artifact-registry.mjs --check"
   },

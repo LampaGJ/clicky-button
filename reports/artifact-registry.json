@@ -152,7 +152,7 @@
     "api:internals": {
       "id": "api:internals",
       "sourceFile": "lib/clicky-button.js",
-      "sourceLine": 5029,
+      "sourceLine": 5030,
       "displayName": "Internals Escape Hatch (Public API)",
       "strategicPurpose": "The generator UI (app.js) and advanced consumers need direct access to individual builder functions (e.g. to preview one CSS fragment, or drive per-state shadow computation in the 3D view) without re-implementing them — exporting them under one namespace keeps that access explicit and auditable instead of consumers reaching into unexported closures.",
       "tacticalObjective": "Re-exports every internal builder/helper function (buildVarMap, buildGridCss, buildButtonWallCss, resolveSkew, deriveFaceColorFamily, scopeCssBlock, validateClickyConfig, etc.) under one object, for advanced consumers and the generator UI — not part of the stable versioned contract the way the top-level exports are.",
