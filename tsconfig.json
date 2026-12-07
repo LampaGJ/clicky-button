@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "target": "es2022",
+    "skipLibCheck": true,
+    "rootDir": "lib",
+    "outDir": "lib"
+  },
+  "include": [
+    "lib/clicky-button.js",
+    "lib/clicky-button-enhancer.js"
+  ],
+  "exclude": []
+}
